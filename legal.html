@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terms, Privacy and Safety · Blokburst</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/auth.css">
+<style>
+.lwrap{max-width:780px;margin:0 auto;padding:28px 22px 60px}
+.ltop{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.ltabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.ltabs a{border:1px solid var(--border2);color:var(--muted);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;text-decoration:none}
+.ltabs a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ldoc h1{font:700 30px 'Space Grotesk',Inter,sans-serif;margin:0 0 10px}
+.ldoc h4{font-size:16px;margin:22px 0 6px}.ldoc p,.ldoc li{color:#cdd2de;line-height:1.7}.ldoc ul,.ldoc ol{padding-left:22px}
+.lg-date,.lg-muted{color:var(--muted);font-size:14px}
+.ldoc button{display:none}
+</style>
+</head>
+<body>
+<div class="lwrap">
+  <div class="ltop"><a class="brand" href="/"><span class="mark"><i></i><i></i><i></i><i></i></span>Blokburst</a><a href="/">Back to Blokburst</a></div>
+  <nav class="ltabs" id="tabs"></nav>
+  <article class="ldoc" id="doc"></article>
+</div>
+<script src="/js/legal-content.js"></script>
+<script>
+function draw(){const k=(location.hash||'#terms').slice(1);const key=LEGAL[k]?k:'terms';
+  document.getElementById('tabs').innerHTML=Object.entries(LEGAL).map(([id,v])=>`<a href="#${id}" class="${id===key?'on':''}">${v.t}</a>`).join('');
+  document.getElementById('doc').innerHTML=`<h1>${LEGAL[key].t}</h1>`+LEGAL[key].h.replace(/<p><button[^>]*id="lgConcern"[^>]*>.*?<\/button><\/p>/,'<p>To report a concern, log in and open <b>Settings, then Report a concern</b>.</p>');
+  document.title=LEGAL[key].t+' · Blokburst';scrollTo(0,0)}
+addEventListener('hashchange',draw);draw();
+</script>
+</body>
+</html>

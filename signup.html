@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sign up · Blokburst</title>
+<meta name="description" content="Blokburst is a free place to build games out of blocks and play what other players make.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/auth.css">
+</head>
+<body>
+<div class="page">
+  <aside class="art" aria-hidden="true">
+    <div class="blocks">
+      <i style="--s:120px;--c:#4f7cff;--r:12deg;--d:0s;left:62%;top:14%"></i>
+      <i style="--s:70px;--c:#34c78a;--r:-8deg;--d:-2s;left:18%;top:58%"></i>
+      <i style="--s:90px;--c:#f5c542;--r:20deg;--d:-4s;left:70%;top:62%"></i>
+      <i style="--s:52px;--c:#ef5a6f;--r:-15deg;--d:-1s;left:44%;top:36%"></i>
+      <i style="--s:40px;--c:#9a6bff;--r:6deg;--d:-3s;left:82%;top:40%"></i>
+      <i style="--s:64px;--c:#5ccfe6;--r:28deg;--d:-5s;left:14%;top:24%"></i>
+    </div>
+    <a class="brand" href="/"><span class="mark"><i></i><i></i><i></i><i></i></span>Blokburst</a>
+    <div class="pitch">
+      <h1>Build anything.<br>Play everything.</h1>
+      <p>A free place to build games out of blocks and play what other players make.</p>
+      <ul><li><b>1</b>Build with blocks and Lua scripts</li><li><b>2</b>Publish for everyone to play</li><li><b>3</b>Play together with friends</li></ul>
+    </div>
+  </aside>
+  <main class="side">
+    <div class="card">
+      <a class="brand mobile-brand" href="/"><span class="mark"><i></i><i></i><i></i><i></i></span>Blokburst</a>
+      <section id="signupView">
+        <h2>Create your account</h2>
+        <p class="sub">It's free. There's nothing to buy, ever.</p>
+        <div class="msg" id="msg" role="alert"></div>
+        <form id="signupForm" novalidate>
+          <div class="field"><label class="label" for="email">Email</label><input class="input" id="email" type="email" autocomplete="email" required></div>
+          <div class="field"><label class="label" for="password">Password</label><div class="pw"><input class="input" id="password" type="password" autocomplete="new-password" minlength="8" required><button type="button" aria-label="Show password" aria-pressed="false">Show</button></div>
+            <div class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="hint">At least 8 characters. Mix letters and numbers.</div></div>
+          <div class="field"><span class="label">Date of birth</span><div class="row2"><select class="input" id="month" aria-label="Birth month"><option value="">Month</option></select><select class="input" id="year" aria-label="Birth year"><option value="">Year</option></select></div></div>
+          <label class="check"><input type="checkbox" id="agree"><span>I agree to the <a href="/legal#terms" target="_blank">Terms of Service</a> and <a href="/legal#privacy" target="_blank">Privacy Policy</a>, and I'll follow the <a href="/legal#rules" target="_blank">Community Rules</a>.</span></label>
+          <button class="btn btn-primary" id="signupBtn">Create account</button>
+        </form>
+        <div id="googleWrap" hidden><div class="or">or</div><button class="btn btn-ghost" id="googleBtn" type="button">Continue with Google</button></div>
+        <p class="alt">Already have an account? <a href="/login">Log in</a></p>
+      </section>
+      <section id="checkView" class="done" hidden>
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9db6ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+        <h2>Check your email</h2>
+        <p class="sub">We sent a confirmation link to <b id="sentTo"></b>. Open it to finish creating your account.</p>
+        <div class="msg" id="cmsg" role="alert"></div>
+        <button class="btn btn-ghost" id="resendBtn">Send the email again</button>
+        <p class="alt">Wrong email? <a href="/signup">Start over</a></p>
+      </section>
+      <section id="blockView" class="done" hidden>
+        <h2>Sorry, you can't use Blokburst</h2>
+        <p class="sub">Blokburst is only for players 13 and older. Come back when you're old enough.</p>
+      </section>
+      <div class="legal"><a href="/legal#terms">Terms</a>·<a href="/legal#privacy">Privacy</a>·<a href="/legal#rules">Community Rules</a>·<a href="/legal#safety">Safety</a></div>
+    </div>
+  </main>
+</div>
+<script src="/js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/auth.js"></script>
+<script>
+const A=BBAuth,{$}=A;A.pwToggle();A.fillBirth();
+const blockNow=()=>{$('#signupView').hidden=true;$('#checkView').hidden=true;$('#blockView').hidden=false};
+if(A.ageBlocked())blockNow();
+if(!A.setupNotice()){
+  $('#googleWrap').hidden=!A.googleOn;
+  $('#password').oninput=()=>{$('#meter').className='meter s'+A.strength($('#password').value)};
+  const checkAge=()=>{const m=+$('#month').value,y=+$('#year').value;if(!m||!y)return 'Enter your date of birth.';
+    if(!$('#agree').checked)return 'Please accept the Terms of Service and Privacy Policy.';
+    if(A.age(m,y)<A.MIN_AGE){try{localStorage.setItem(A.AGE_KEY,String(Date.now()))}catch(e){}blockNow();return 'blocked'}return ''};
+  $('#signupForm').onsubmit=async e=>{e.preventDefault();const m=$('#msg');A.hide(m);
+    const email=$('#email').value.trim(),password=$('#password').value;
+    if(!/.+@.+\..+/.test(email))return A.show(m,'Enter a valid email address.');
+    if(password.length<8)return A.show(m,'Your password needs at least 8 characters.');
+    const a=checkAge();if(a==='blocked')return;if(a)return A.show(m,a);
+    const b=$('#signupBtn');A.busy(b,true,'Creating account');
+    const {data,error}=await A.sb.auth.signUp({email,password,options:{data:{age_ok:true,tos_v:1,tos_at:Date.now()},emailRedirectTo:location.origin+'/login?confirmed=1'}});
+    A.busy(b,false);if(error){const f=A.friendly(error);return A.show(m,f==='confirm'?'Check your email to confirm your account.':f)}
+    try{localStorage.setItem('bb_age_ok',String(Date.now()))}catch(e){}
+    if(data.session)return location.replace('/');
+    $('#sentTo').textContent=email;$('#signupView').hidden=true;$('#checkView').hidden=false};
+  $('#resendBtn').onclick=async()=>{const email=$('#sentTo').textContent;const b=$('#resendBtn');A.busy(b,true,'Sending');
+    const r=await A.sb.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin+'/login?confirmed=1'}});A.busy(b,false);
+    A.show($('#cmsg'),r.error?A.friendly(r.error):'Sent again. It can take a minute, and check your spam folder.',r.error?'err':'ok')};
+  $('#googleBtn').onclick=()=>{const m=$('#msg');const a=checkAge();if(a==='blocked')return;if(a)return A.show(m,a+' Then continue with Google.');
+    try{localStorage.setItem('bb_age_ok',String(Date.now()))}catch(e){}A.google($('#googleBtn'),m)};
+}
+</script>
+</body>
+</html>
