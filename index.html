@@ -372,7 +372,8 @@ footer{border-top:1px solid var(--border);margin-top:16px;padding:24px 28px;disp
   .build-main{order:-1}.canvas-wrap{height:56vh!important}
   footer{flex-direction:column;gap:10px}
 }
-body.touch .game-tip{top:66px}.touch-hint{display:none}body.touch .touch-hint{display:inline}body.touch .mouse-hint{display:none}
+body.touch .game-tip{top:66px}
+body.mouse-locked #gameWrap .game-area::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.35);pointer-events:none;z-index:4}.touch-hint{display:none}body.touch .touch-hint{display:inline}body.touch .mouse-hint{display:none}
 body.touch #gameWrap.open~.chat{top:58px;bottom:auto!important;flex-direction:column-reverse}
 body.touch #gameWrap.open~.chat .chat-panel{max-height:45vh}
 #tour{position:fixed;inset:0;z-index:380;display:none}#tour.open{display:block}
@@ -1069,7 +1070,7 @@ function maybeTour(){if(!isAcct()||acting()||tutDone('tour')||needsConsent())ret
 function gameTipsStart(){if(!isAcct()||acting()||tutDone('game'))return;
   const g=G;const t=TOUCH;const tips=[
     ['move',t?'Move with the joystick: put your thumb anywhere on the left side.':'Move with W A S D or the arrow keys.'],
-    ['look',t?'Look around: drag on the right side. Pinch to zoom.':'Look around: click and drag. Scroll to zoom.'],
+    ['look',t?'Look around: drag on the right side. Pinch to zoom.':'Look around: click the game, then move your mouse. Scroll to zoom.'],
     ['jump',t?'Jump with the Jump button.':'Jump with Space.'],
     ['goal','Reach the checkered goal to finish. Stars give bonus Bloks.']];
   let i=0;const start={x:g.p.x,z:g.p.z,yaw:g.yaw,pitch:g.pitch,dist:g.dist};
@@ -1986,7 +1987,7 @@ function startGame(c,isTest){
   if(scripts.some(s=>s.c.trim())){G.script=makeScript(scripts,G);if(G.script)G.script.call('onStart',[])}
   updateHealthHUD();mpJoin(G);
   if(!isTest&&c.custom){const r=rec(c.id);r.last=Date.now();state.records[c.id]=r}
-  requestAnimationFrame(gameLoop);
+  {const id=++LOOP_ID;requestAnimationFrame(t=>gameLoop(t,id))}
 }
 function teardownGame(){
   if(!G)return null;const g=G;G=null;mpLeave();$('#gameWrap').classList.remove('open');if(g.script)g.script.close();
@@ -1994,7 +1995,7 @@ function teardownGame(){
   disposeTree(g.S);if(g.S.background&&g.S.background.dispose)g.S.background.dispose();return g;
 }
 function exitGame(){
-  const g=teardownGame();if(!g)return;
+  unlockMouse();const g=teardownGame();if(!g)return;
   if(g.isTest){B.lastLogs=g.logs.slice(-100);renderScriptOut();return}
   const r=rec(g.c.id);r.plays=(r.plays||0)+1;r.last=Date.now();let earned=0;
   if(g.done){const time=g.finish;
@@ -2005,16 +2006,17 @@ function exitGame(){
   if(earned){state.bloks+=earned;updateWallet();toast(`+${earned} Bloks`)}
   save();renderRows($('#searchBox').value);
 }
-function restartGame(){if(!G)return;const c=G.c,t=G.isTest;teardownGame();startGame(c,t)}
+function restartGame(){if(!G)return;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const c=G.c,t=G.isTest;teardownGame();startGame(c,t)}
 $('#gExit').onclick=exitGame;
-$('#gRestart').onclick=restartGame;
+$('#gRestart').onclick=e=>{e.currentTarget.blur();restartGame()};
+$('#gExit').addEventListener('click',e=>e.currentTarget.blur());
 $('#gStatsBtn').onclick=()=>$('#gDebug').classList.toggle('show');
 const typing=()=>{const a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||a.isContentEditable)};
 addEventListener('keydown',e=>{if(!G||typing())return;const k=e.key.toLowerCase();
   if(!e.repeat){G.events.push(['onKey',[k===' '?'space':k]]);
     if(k==='v'&&G.set.cam==='both')setFP(G,!G.fp);
     if(e.key==='F3'){e.preventDefault();$('#gDebug').classList.toggle('show')}}
-  G.keys[k]=true;if([' ','arrowup','arrowleft','arrowright','arrowdown'].includes(k))e.preventDefault();if(k==='escape')exitGame()});
+  G.keys[k]=true;if([' ','arrowup','arrowleft','arrowright','arrowdown'].includes(k))e.preventDefault();if(k==='escape'&&!mouseLocked()&&performance.now()-LOCK.off>400)exitGame()});
 addEventListener('keyup',e=>{if(G)G.keys[e.key.toLowerCase()]=false});
 addEventListener('blur',()=>{if(G)G.keys={}});
 let gDrag=false;
@@ -2023,14 +2025,21 @@ $('#gameWrap').addEventListener('contextmenu',e=>{if(!e.target.closest('.hud'))e
 const GT=new Map();let gPinch=0;
 const capt=(el,id)=>{try{el.setPointerCapture(id)}catch(e){}};
 const tDist=m=>{const a=[...m.values()];return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
-gameCv.addEventListener('pointerdown',e=>{capt(gameCv,e.pointerId);if(e.pointerType==='touch'){GT.set(e.pointerId,{x:e.clientX,y:e.clientY});gPinch=tDist(GT);return}gDrag=true});
+const LOCK={off:-1e9,told:false};
+const mouseLocked=()=>document.pointerLockElement===gameCv;
+function lockMouse(){if(!G||TOUCH||mouseLocked()||!gameCv.requestPointerLock)return;try{const r=gameCv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+function unlockMouse(){if(mouseLocked()&&document.exitPointerLock)document.exitPointerLock()}
+document.addEventListener('pointerlockchange',()=>{const on=mouseLocked();document.body.classList.toggle('mouse-locked',on);
+  if(on){gDrag=false;if(!LOCK.told){LOCK.told=true;toast('Press Esc to get your mouse back')}}else LOCK.off=performance.now()});
+document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input,textarea,select,[contenteditable]'))unlockMouse()});
+gameCv.addEventListener('pointerdown',e=>{capt(gameCv,e.pointerId);if(e.pointerType==='touch'){GT.set(e.pointerId,{x:e.clientX,y:e.clientY});gPinch=tDist(GT);return}if(e.button===0&&!mouseLocked()){lockMouse()}gDrag=!mouseLocked()});
 const gUp=e=>{if(e.pointerType==='touch'){GT.delete(e.pointerId);gPinch=tDist(GT);return}gDrag=false};
 gameCv.addEventListener('pointerup',gUp);gameCv.addEventListener('pointercancel',gUp);
 gameCv.addEventListener('pointermove',e=>{if(!G)return;
   if(e.pointerType==='touch'){const t=GT.get(e.pointerId);if(!t)return;const dx=e.clientX-t.x,dy=e.clientY-t.y;t.x=e.clientX;t.y=e.clientY;
     if(GT.size>=2){const d=tDist(GT);if(gPinch&&d&&!G.fp)G.dist=clamp(G.dist*gPinch/d,3,24*G.set.scale);gPinch=d;return}
     const s=(PREFS.sens||1)*1.4,inv=PREFS.invert?-1:1;G.yaw-=dx*.006*s;if(G.fp)G.look=clamp(G.look-dy*.004*s*inv,-1.3,1.3);else G.pitch=clamp(G.pitch+dy*.004*s*inv,-.05,1.2);return}
-  if(!gDrag)return;const s=PREFS.sens||1,inv=PREFS.invert?-1:1;
+  if(!gDrag&&!mouseLocked())return;const s=PREFS.sens||1,inv=PREFS.invert?-1:1;
   G.yaw-=e.movementX*.006*s;
   if(G.fp)G.look=clamp(G.look-e.movementY*.004*s*inv,-1.3,1.3);else G.pitch=clamp(G.pitch+e.movementY*.004*s*inv,-.05,1.2)});
 gameCv.addEventListener('wheel',e=>{if(!G)return;e.preventDefault();if(G.fp)return;G.dist=clamp(G.dist+e.deltaY*.01,3,24*G.set.scale)},{passive:false});
@@ -2041,7 +2050,7 @@ document.querySelectorAll('#touchPad [data-k]').forEach(b=>{
 $('#tView').addEventListener('pointerdown',e=>{e.preventDefault();if(G&&G.set.cam==='both')setFP(G,!G.fp)});
 function syncTouchPad(){$('#touchPad').classList.toggle('show',TOUCH&&!!G);if(!G)return;
   $('#tSprint').hidden=!G.set.sprint;$('#tView').hidden=G.set.cam!=='both';$('#tSprint').classList.remove('on');
-  $('#gHint').textContent=TOUCH?'Left side: move · Right side: drag to look, pinch to zoom':'WASD move · Space jump · Shift sprint · Drag to look · V camera · F3 stats · Esc leave'}
+  $('#gHint').textContent=TOUCH?'Left side: move · Right side: drag to look, pinch to zoom':'Click to look around · WASD move · Space jump · Shift sprint · V camera · Esc frees mouse, Esc again leaves'}
 // joystick: touch anywhere on the left half
 const JOY={id:null,ox:0,oy:0};
 $('#joyZone').addEventListener('pointerdown',e=>{if(!G)return;e.preventDefault();JOY.id=e.pointerId;capt($('#joyZone'),e.pointerId);
@@ -2097,11 +2106,12 @@ function step(dt){
   if(gb&&gb.type==='goal'&&!G.done)finishGame();
   if(dead)respawn(G);
 }
-function gameLoop(now){
-  if(!G)return;
+let LOOP_ID=0;
+function gameLoop(now,id){
+  if(!G||id!==LOOP_ID)return;const again=()=>requestAnimationFrame(t=>gameLoop(t,id));
   const dtAll=Math.min((now-G.last)/1000,.05);G.last=now;G.fps=G.fps*.92+(1/Math.max(dtAll,1e-3))*.08;
-  if(!fit(GR,G.cam)){requestAnimationFrame(gameLoop);return}
-  const n=Math.max(1,Math.ceil(dtAll/(1/120)));for(let i=0;i<n;i++){step(dtAll/n);if(!G)return}
+  if(!fit(GR,G.cam)){again();return}
+  if(dtAll>0){const n=Math.max(1,Math.ceil(dtAll/(1/120)));for(let i=0;i<n;i++){step(dtAll/n);if(!G)return}}
   if(G.script){const ev=G.events;G.events=[];for(const [f,a] of ev){G.script.call(f,a);if(!G)return}G.script.call('onUpdate',[dtAll]);if(!G)return;G.script.timers(now);if(!G)return}else G.events=[];
   if(G.envChange){const ch=envOf({env:G.envChange});G.envChange=null;
     G.S.remove(G.envR.extras);G.S.remove(G.envR.hemi);G.S.remove(G.envR.sun);G.S.remove(G.envR.sun.target);disposeTree(G.envR.extras);
@@ -2127,7 +2137,7 @@ function gameLoop(now){
   GR.render(G.S,cam);
   const dbg=$('#gDebug');if(dbg.classList.contains('show')&&(G.t*10|0)%3===0){const inf=GR.info.render,mem=performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576)+' MB':'n/a';
     dbg.textContent=`FPS        ${Math.round(G.fps)}\nPosition   ${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}\nVelocity   ${Math.hypot(p.vx,p.vz).toFixed(1)} m/s\nBlocks     ${L.boxes.length}\nDraw calls ${inf.calls}\nTriangles  ${inf.triangles}\nMemory     ${mem}\nScripts    ${G.script?(G.scriptErrors?G.scriptErrors+' errors':'running'):'none'}\nTimers     ${G.script?G.script.pending():0}\nGrounded   ${p.ground?'yes':'no'}${G.inWater?' (swimming)':''}`}
-  requestAnimationFrame(gameLoop);
+  again();
 }
 const ml0=p=>Math.hypot(p.vx,p.vz)>.3;
 
