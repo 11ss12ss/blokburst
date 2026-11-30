@@ -2136,7 +2136,7 @@ function gameLoop(now,id){
   mpTick(G,dtAll,now);
   GR.render(G.S,cam);
   const dbg=$('#gDebug');if(dbg.classList.contains('show')&&(G.t*10|0)%3===0){const inf=GR.info.render,mem=performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576)+' MB':'n/a';
-    dbg.textContent=`FPS        ${Math.round(G.fps)}\nPosition   ${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}\nVelocity   ${Math.hypot(p.vx,p.vz).toFixed(1)} m/s\nBlocks     ${L.boxes.length}\nDraw calls ${inf.calls}\nTriangles  ${inf.triangles}\nMemory     ${mem}\nScripts    ${G.script?(G.scriptErrors?G.scriptErrors+' errors':'running'):'none'}\nTimers     ${G.script?G.script.pending():0}\nGrounded   ${p.ground?'yes':'no'}${G.inWater?' (swimming)':''}`}
+    dbg.textContent=`FPS        ${Math.round(G.fps)}\nPosition   ${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}\nVelocity   ${Math.hypot(p.vx,p.vz).toFixed(1)} m/s\nBlocks     ${L.boxes.length}\nDraw calls ${inf.calls}\nTriangles  ${inf.triangles}\nMemory     ${mem}\nScripts    ${G.script?(G.scriptErrors?G.scriptErrors+' errors':'running'):'none'}\nTimers     ${G.script?G.script.pending():0}\nGrounded   ${p.ground?'yes':'no'}${G.inWater?' (swimming)':''}\nPlayers    ${MP.remotes.size} others here${window.BB_RT&&MP.roomName?' · '+(BB_RT.rooms[MP.roomName]||'starting'):''}`}
   again();
 }
 const ml0=p=>Math.hypot(p.vx,p.vz)>.3;
@@ -2161,6 +2161,7 @@ async function mpJoin(g){
   try{const room=await MP.lobby.join(rn);if(G!==g){room.leave().catch(()=>{});return}
     MP.room=room;MP.roomName=rn;
     MP.unsubs.push(room.onPeers(ch=>mpPeers(g,ch),()=>{}));
+    if(window.BB_RT)setTimeout(()=>{if(G!==g||MP.roomName!==rn)return;const st=BB_RT.rooms[rn];if(st&&st!=='connected')toast('Multiplayer is still connecting ('+st+'). It keeps retrying.')},9000);
   }catch(e){gameLog(g,'Multiplayer is unavailable right now.',true)}
   setLobbyPresence();
 }
