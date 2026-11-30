@@ -147,14 +147,19 @@
   function makeRoom(name, throttle, fast) {
     let ch = null, joined = false, closed = false, state = {}, lastSent = 0, timer = null, retryT = null, subs = new Set(), peers = new Map(), tries = 0;
     const latest = new Map(); // peer -> newest position data from broadcast
-    let lastTrack = 0;
+    let lastTrack = 0, sweepT = null;
     const view = () => [...peers.values()];
     const status = s => { RT.rooms[name] = s; RT.last = name + ': ' + s };
     let resolveOpen; const open = new Promise(r => resolveOpen = r); setTimeout(() => resolveOpen(), 10000);
     function onSync() {
       const st = ch.presenceState(); const next = new Map();
       for (const [key, metas] of Object.entries(st)) { const m = metas[metas.length - 1] || {}; const b = latest.get(key); next.set(key, { peer: key, by: m.by, isMe: key === myPeer, sameTab: key === myPeer, kind: 'viewer', guest: false, presence: b ? b.p : (m.p || {}), updatedAt: b ? b.t : (m.t || Date.now()) }) }
-      for (const k of [...latest.keys()]) if (!next.has(k)) latest.delete(k);
+      // Presence can briefly drop someone while they re-announce. Keep anyone still sending positions.
+      const nowT = Date.now();
+      for (const [k, old] of peers) if (!next.has(k)) { const b = latest.get(k); if (b && nowT - b.got < 3000) next.set(k, { ...old, presence: b.p, updatedAt: b.t }) }
+      for (const [k, b] of latest) if (!next.has(k)) { if (nowT - b.got < 3000) next.set(k, { peer: k, by: b.by, isMe: false, sameTab: false, kind: 'viewer', guest: false, presence: b.p, updatedAt: b.t }); else latest.delete(k) }
+      // Someone whose positions stopped long ago (closed or sleeping tab) is treated as gone.
+      if (fast) for (const [k, b] of latest) if (k !== myPeer && nowT - b.got > 10000) { next.delete(k); latest.delete(k) }
       const j = [...next.values()].filter(p => !peers.has(p.peer)), l = [...peers.values()].filter(p => !next.has(p.peer));
       const u = [...next.values()].filter(p => peers.has(p.peer));
       peers = next; const ev = { peers: view(), joined: j, left: l, updated: u };
@@ -169,16 +174,17 @@
       ch.on('presence', { event: 'sync' }, onSync);
       if (fast) ch.on('broadcast', { event: 'pos' }, ({ payload }) => {
         if (!payload || !payload.k || payload.k === myPeer) return;
-        latest.set(payload.k, { p: payload.p || {}, t: payload.t || Date.now() });
+        latest.set(payload.k, { p: payload.p || {}, t: payload.t || Date.now(), by: payload.by, got: Date.now() });
         const cur = peers.get(payload.k);
-        if (!cur) return; // presence sync will add them
+        if (!cur) { if (ch) onSync(); return }
         cur.presence = payload.p || {}; cur.updatedAt = payload.t || Date.now();
         const ev = { peers: view(), joined: [], left: [], updated: [cur] };
         subs.forEach(f => { try { f(ev) } catch (e) { console.error(e) } });
       });
       ch.subscribe(async (s, err) => {
         if (closed) return;
-        if (s === 'SUBSCRIBED') { joined = true; tries = 0; status('connected'); await send(true); resolveOpen(); return }
+        if (s === 'SUBSCRIBED') { joined = true; tries = 0; status('connected'); await send(true); resolveOpen();
+          if (fast && !sweepT) sweepT = setInterval(() => { if (ch && !closed) onSync() }, 1500); return }
         if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED') {
           joined = false; status(s.toLowerCase().replace('_', ' ') + (err && err.message ? ' (' + err.message + ')' : ''));
           console.warn('Blokburst live connection', name, s, err || '');
@@ -199,7 +205,7 @@
         if (fast) {
           ch.send({ type: 'broadcast', event: 'pos', payload: { k: myPeer, by: uid(), p: state, t: now } });
           // Presence only needs refreshing now and then (who is here, last known spot).
-          if (force || now - lastTrack > 4000) { lastTrack = now; await ch.track({ by: uid(), p: state, t: now }) }
+          if (force || now - lastTrack > 20000) { lastTrack = now; await ch.track({ by: uid(), p: state, t: now }) }
         } else await ch.track({ by: uid(), p: state, t: now });
       } catch (e) { }
     }
@@ -209,7 +215,7 @@
       onPeers(f) { subs.add(f); if (peers.size) setTimeout(() => f({ peers: view(), joined: [], left: [], updated: [] }), 0); return () => subs.delete(f) },
       peers: () => view(),
       async leave() {
-        closed = true; clearTimeout(timer); clearTimeout(retryT); subs.clear(); status('left');
+        closed = true; clearTimeout(timer); clearTimeout(retryT); clearInterval(sweepT); subs.clear(); status('left');
         const c = ch; ch = null; if (!c) return;
         const p = (async () => { try { await c.untrack() } catch (e) { } try { await sb.removeChannel(c) } catch (e) { } })();
         leaving.set(name, p); await p; if (leaving.get(name) === p) leaving.delete(name);
