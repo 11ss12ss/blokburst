@@ -6,7 +6,7 @@
   const configured = /^https:\/\//.test(C.SUPABASE_URL || '') && (C.SUPABASE_ANON_KEY || '').length > 20;
   const sb = configured && window.supabase ? window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-    realtime: { params: { eventsPerSecond: 20 } }
+    realtime: { params: { eventsPerSecond: 20 }, worker: true }
   }) : null;
   window.BB_SB = sb;
   const clone = o => o === undefined ? o : JSON.parse(JSON.stringify(o));
@@ -165,34 +165,48 @@
       peers = next; const ev = { peers: view(), joined: j, left: l, updated: u };
       subs.forEach(f => { try { f(ev) } catch (e) { console.error(e) } });
     }
+    let watchT = null;
     async function connect() {
       await ready; if (!session || closed) return;
       if (leaving.has(name)) { try { await leaving.get(name) } catch (e) { } }
       if (closed) return;
       status('connecting');
-      ch = sb.channel('room:' + name, { config: { presence: { key: myPeer }, broadcast: { self: false, ack: false } } });
-      ch.on('presence', { event: 'sync' }, onSync);
-      if (fast) ch.on('broadcast', { event: 'pos' }, ({ payload }) => {
-        if (!payload || !payload.k || payload.k === myPeer) return;
+      const mine = sb.channel('room:' + name, { config: { presence: { key: myPeer }, broadcast: { self: false, ack: false } } });
+      ch = mine;
+      mine.on('presence', { event: 'sync' }, () => { if (ch === mine) onSync() });
+      if (fast) mine.on('broadcast', { event: 'pos' }, ({ payload }) => {
+        if (ch !== mine || !payload || !payload.k || payload.k === myPeer) return;
         latest.set(payload.k, { p: payload.p || {}, t: payload.t || Date.now(), by: payload.by, got: Date.now() });
         const cur = peers.get(payload.k);
-        if (!cur) { if (ch) onSync(); return }
+        if (!cur) { onSync(); return }
         cur.presence = payload.p || {}; cur.updatedAt = payload.t || Date.now();
         const ev = { peers: view(), joined: [], left: [], updated: [cur] };
         subs.forEach(f => { try { f(ev) } catch (e) { console.error(e) } });
       });
-      ch.subscribe(async (s, err) => {
-        if (closed) return;
-        if (s === 'SUBSCRIBED') { joined = true; tries = 0; status('connected'); await send(true); resolveOpen();
-          if (fast && !sweepT) sweepT = setInterval(() => { if (ch && !closed) onSync() }, 1500); return }
-        if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED') {
-          joined = false; status(s.toLowerCase().replace('_', ' ') + (err && err.message ? ' (' + err.message + ')' : ''));
-          console.warn('Blokburst live connection', name, s, err || '');
-          const old = ch; ch = null; try { sb.removeChannel(old) } catch (e) { }
-          if (!closed) { clearTimeout(retryT); retryT = setTimeout(connect, Math.min(15000, 1500 * Math.pow(2, tries++))) }
+      mine.subscribe(async (s, err) => {
+        if (closed || ch !== mine) return; // ignore signals from an old connection
+        if (s === 'SUBSCRIBED') {
+          joined = true; tries = 0; clearTimeout(watchT); status('connected'); await send(true); resolveOpen();
+          if (fast && !sweepT) sweepT = setInterval(() => { if (ch && !closed) onSync() }, 1500); return
         }
+        joined = false;
+        status(s.toLowerCase().replace('_', ' ') + (err && err.message ? ' (' + err.message + ')' : ''));
+        console.warn('Blokburst live connection', name, s, err || '');
+        // The library retries errors and timeouts by itself. Rebuild only if it stays down.
+        const hard = s === 'CLOSED';
+        clearTimeout(watchT);
+        watchT = setTimeout(() => { if (!closed && ch === mine && !joined) rebuild(mine) }, hard ? 1000 : 12000);
       });
     }
+    async function rebuild(old) {
+      if (closed || ch !== old) return;
+      ch = null; status('reconnecting');
+      try { await sb.removeChannel(old) } catch (e) { }
+      await new Promise(r => setTimeout(r, Math.min(10000, 800 * Math.pow(2, tries++))));
+      if (!closed && !ch) connect();
+    }
+    // Coming back to the tab: make sure we're connected.
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !closed && ch && !joined) rebuild(ch) });
     connect();
     async function send(force) {
       if (!ch || !joined || closed) return;
@@ -215,7 +229,7 @@
       onPeers(f) { subs.add(f); if (peers.size) setTimeout(() => f({ peers: view(), joined: [], left: [], updated: [] }), 0); return () => subs.delete(f) },
       peers: () => view(),
       async leave() {
-        closed = true; clearTimeout(timer); clearTimeout(retryT); clearInterval(sweepT); subs.clear(); status('left');
+        closed = true; clearTimeout(timer); clearTimeout(retryT); clearTimeout(watchT); clearInterval(sweepT); subs.clear(); status('left');
         const c = ch; ch = null; if (!c) return;
         const p = (async () => { try { await c.untrack() } catch (e) { } try { await sb.removeChannel(c) } catch (e) { } })();
         leaving.set(name, p); await p; if (leaving.get(name) === p) leaving.delete(name);
