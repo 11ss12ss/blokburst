@@ -14,6 +14,8 @@
     if (/invalid login|invalid credentials/.test(m)) return 'That email and password don\'t match. Check them and try again.';
     if (/not confirmed/.test(m)) return 'confirm';
     if (/already registered|already been registered|user already exists/.test(m)) return 'An account with this email already exists. <a href="/login">Log in instead</a>.';
+    if (/email rate limit|over_email_send_rate/.test(m)) return 'Blokburst has sent too many emails in the last hour. Please try again a bit later.';
+    const wait = m.match(/after (\d+) seconds?/); if (wait) return 'Please wait ' + wait[1] + ' seconds before trying again.';
     if (/rate|too many|security purposes/.test(m)) return 'Too many tries. Wait a minute, then try again.';
     if (/password should be|weak|at least/.test(m)) return 'Choose a stronger password: at least 8 characters, mixing letters and numbers.';
     if (/provider is not enabled|unsupported provider/.test(m)) return 'Google sign-in isn\'t turned on yet. Use email and password for now.';
