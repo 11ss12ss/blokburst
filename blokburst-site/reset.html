@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reset password · Blokburst</title>
+<meta name="description" content="Blokburst is a free place to build games out of blocks and play what other players make.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/auth.css">
+</head>
+<body data-stay="1">
+<div class="page">
+  <aside class="art" aria-hidden="true">
+    <div class="blocks">
+      <i style="--s:120px;--c:#4f7cff;--r:12deg;--d:0s;left:62%;top:14%"></i>
+      <i style="--s:70px;--c:#34c78a;--r:-8deg;--d:-2s;left:18%;top:58%"></i>
+      <i style="--s:90px;--c:#f5c542;--r:20deg;--d:-4s;left:70%;top:62%"></i>
+      <i style="--s:52px;--c:#ef5a6f;--r:-15deg;--d:-1s;left:44%;top:36%"></i>
+      <i style="--s:40px;--c:#9a6bff;--r:6deg;--d:-3s;left:82%;top:40%"></i>
+      <i style="--s:64px;--c:#5ccfe6;--r:28deg;--d:-5s;left:14%;top:24%"></i>
+    </div>
+    <a class="brand" href="/"><span class="mark"><i></i><i></i><i></i><i></i></span>Blokburst</a>
+    <div class="pitch">
+      <h1>Build anything.<br>Play everything.</h1>
+      <p>A free place to build games out of blocks and play what other players make.</p>
+      <ul><li><b>1</b>Build with blocks and Lua scripts</li><li><b>2</b>Publish for everyone to play</li><li><b>3</b>Play together with friends</li></ul>
+    </div>
+  </aside>
+  <main class="side">
+    <div class="card">
+      <a class="brand mobile-brand" href="/"><span class="mark"><i></i><i></i><i></i><i></i></span>Blokburst</a>
+      <section id="resetView">
+        <h2>Choose a new password</h2>
+        <p class="sub">Pick something you haven't used here before.</p>
+        <div class="msg" id="msg" role="alert"></div>
+        <form id="resetForm" novalidate>
+          <div class="field"><label class="label" for="password">New password</label><div class="pw"><input class="input" id="password" type="password" autocomplete="new-password" minlength="8" required><button type="button" aria-label="Show password" aria-pressed="false">Show</button></div>
+            <div class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="hint">At least 8 characters. Mix letters and numbers.</div></div>
+          <div class="field"><label class="label" for="password2">Type it again</label><input class="input" id="password2" type="password" autocomplete="new-password" required></div>
+          <button class="btn btn-primary" id="resetBtn">Save new password</button>
+        </form>
+      </section>
+      <section id="badView" class="done" hidden>
+        <h2>This link has expired</h2>
+        <p class="sub">Reset links only work once and for a short time. Ask for a new one.</p>
+        <a class="btn btn-primary" href="/login" style="text-decoration:none">Back to log in</a>
+      </section>
+      <div class="legal"><a href="/legal#terms">Terms</a>·<a href="/legal#privacy">Privacy</a>·<a href="/legal#rules">Community Rules</a>·<a href="/legal#safety">Safety</a></div>
+    </div>
+  </main>
+</div>
+<script src="/js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/auth.js"></script>
+<script>
+const A=BBAuth,{$}=A;A.pwToggle();
+if(!A.setupNotice()){
+  $('#password').oninput=()=>{$('#meter').className='meter s'+A.strength($('#password').value)};
+  let ok=false;A.sb.auth.onAuthStateChange((ev,s)=>{if(s)ok=true});
+  setTimeout(async()=>{const {data}=await A.sb.auth.getSession();if(!data.session&&!ok){$('#resetView').hidden=true;$('#badView').hidden=false}},2500);
+  $('#resetForm').onsubmit=async e=>{e.preventDefault();const m=$('#msg');const p=$('#password').value;
+    if(p.length<8)return A.show(m,'Your password needs at least 8 characters.');if(p!==$('#password2').value)return A.show(m,'The two passwords don\'t match.');
+    const b=$('#resetBtn');A.busy(b,true,'Saving');const {error}=await A.sb.auth.updateUser({password:p});
+    if(error){A.busy(b,false);return A.show(m,A.friendly(error))}
+    await A.sb.auth.signOut();location.replace('/login?reset=1')};
+}
+</script>
+</body>
+</html>
