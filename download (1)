@@ -1,3 +1,2 @@
-tools/
-supabase/
-*.md
+.DS_Store
+.vercel
