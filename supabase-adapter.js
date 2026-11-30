@@ -144,14 +144,17 @@
   const myPeer = Math.random().toString(36).slice(2, 10);
   const leaving = new Map(); // room name -> promise that resolves when the old channel is gone
   const RT = window.BB_RT = { rooms: {}, last: '' };
-  function makeRoom(name, throttle) {
+  function makeRoom(name, throttle, fast) {
     let ch = null, joined = false, closed = false, state = {}, lastSent = 0, timer = null, retryT = null, subs = new Set(), peers = new Map(), tries = 0;
+    const latest = new Map(); // peer -> newest position data from broadcast
+    let lastTrack = 0;
     const view = () => [...peers.values()];
     const status = s => { RT.rooms[name] = s; RT.last = name + ': ' + s };
     let resolveOpen; const open = new Promise(r => resolveOpen = r); setTimeout(() => resolveOpen(), 10000);
     function onSync() {
       const st = ch.presenceState(); const next = new Map();
-      for (const [key, metas] of Object.entries(st)) { const m = metas[metas.length - 1] || {}; next.set(key, { peer: key, by: m.by, isMe: key === myPeer, sameTab: key === myPeer, kind: 'viewer', guest: false, presence: m.p || {}, updatedAt: m.t || Date.now() }) }
+      for (const [key, metas] of Object.entries(st)) { const m = metas[metas.length - 1] || {}; const b = latest.get(key); next.set(key, { peer: key, by: m.by, isMe: key === myPeer, sameTab: key === myPeer, kind: 'viewer', guest: false, presence: b ? b.p : (m.p || {}), updatedAt: b ? b.t : (m.t || Date.now()) }) }
+      for (const k of [...latest.keys()]) if (!next.has(k)) latest.delete(k);
       const j = [...next.values()].filter(p => !peers.has(p.peer)), l = [...peers.values()].filter(p => !next.has(p.peer));
       const u = [...next.values()].filter(p => peers.has(p.peer));
       peers = next; const ev = { peers: view(), joined: j, left: l, updated: u };
@@ -162,8 +165,18 @@
       if (leaving.has(name)) { try { await leaving.get(name) } catch (e) { } }
       if (closed) return;
       status('connecting');
-      ch = sb.channel('room:' + name, { config: { presence: { key: myPeer } } });
-      ch.on('presence', { event: 'sync' }, onSync).subscribe(async (s, err) => {
+      ch = sb.channel('room:' + name, { config: { presence: { key: myPeer }, broadcast: { self: false, ack: false } } });
+      ch.on('presence', { event: 'sync' }, onSync);
+      if (fast) ch.on('broadcast', { event: 'pos' }, ({ payload }) => {
+        if (!payload || !payload.k || payload.k === myPeer) return;
+        latest.set(payload.k, { p: payload.p || {}, t: payload.t || Date.now() });
+        const cur = peers.get(payload.k);
+        if (!cur) return; // presence sync will add them
+        cur.presence = payload.p || {}; cur.updatedAt = payload.t || Date.now();
+        const ev = { peers: view(), joined: [], left: [], updated: [cur] };
+        subs.forEach(f => { try { f(ev) } catch (e) { console.error(e) } });
+      });
+      ch.subscribe(async (s, err) => {
         if (closed) return;
         if (s === 'SUBSCRIBED') { joined = true; tries = 0; status('connected'); await send(true); resolveOpen(); return }
         if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED') {
@@ -178,8 +191,17 @@
     async function send(force) {
       if (!ch || !joined || closed) return;
       const now = Date.now();
-      if (!force && throttle && now - lastSent < throttle) { if (!timer) timer = setTimeout(() => { timer = null; send(true) }, throttle - (now - lastSent)); return }
-      lastSent = now; try { await ch.track({ by: uid(), p: state, t: now }) } catch (e) { }
+      // Fewer updates per second when more players are in the room, to stay inside the free plan's message limit.
+      const gap = fast ? Math.max(throttle, peers.size * 55) : throttle;
+      if (!force && gap && now - lastSent < gap) { if (!timer) timer = setTimeout(() => { timer = null; send(false) }, gap - (now - lastSent)); return }
+      lastSent = now;
+      try {
+        if (fast) {
+          ch.send({ type: 'broadcast', event: 'pos', payload: { k: myPeer, by: uid(), p: state, t: now } });
+          // Presence only needs refreshing now and then (who is here, last known spot).
+          if (force || now - lastTrack > 4000) { lastTrack = now; await ch.track({ by: uid(), p: state, t: now }) }
+        } else await ch.track({ by: uid(), p: state, t: now });
+      } catch (e) { }
     }
     return {
       name,
@@ -196,7 +218,7 @@
     };
   }
   let lobby = null;
-  const room = () => { if (!lobby) { lobby = makeRoom('lobby', 2000); lobby.join = async n => makeRoom(n, 150) } return lobby };
+  const room = () => { if (!lobby) { lobby = makeRoom('lobby', 2000); lobby.join = async n => makeRoom(n, 110, true) } return lobby };
 
   // ---------- downloads ----------
   const downloads = {
