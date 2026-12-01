@@ -139,7 +139,7 @@ main{max-width:1200px;margin:0 auto;padding:32px 28px 0}
 .page-head h1{font-size:30px}
 .page-head p{color:var(--muted);font-size:15px}
 .avatar-page{display:grid;grid-template-columns:400px 1fr;gap:24px;margin-bottom:48px}
-.stage{background:radial-gradient(circle at 50% 35%,#1f2740,var(--surface) 70%);border-radius:16px;border:1px solid var(--border);min-height:500px;position:relative;overflow:hidden}
+.stage{background:var(--surface);border-radius:16px;border:1px solid var(--border);min-height:500px;position:relative;overflow:hidden}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 .stage-hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:var(--faint);font-size:12px;pointer-events:none}
 .editor{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px}
@@ -193,7 +193,7 @@ main{max-width:1200px;margin:0 auto;padding:32px 28px 0}
 .docs h4:first-child{margin-top:0}
 .docs code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#9fc0ff}
 
-.auth{position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 25% 15%,#1d2a5c,transparent 50%),radial-gradient(circle at 85% 85%,#16324a,transparent 50%),var(--bg)}
+.auth{position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;padding:20px;background:var(--bg)}
 .auth.open{display:flex}
 .auth-card{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:32px;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:fade .25s}
 .auth-card>.logo{justify-content:center;margin-bottom:6px;font-size:24px}
@@ -278,6 +278,10 @@ main{max-width:1200px;margin:0 auto;padding:32px 28px 0}
 .proj{cursor:pointer;border-radius:10px;overflow:hidden;border:1px solid var(--border);background:var(--bg);text-align:left}
 .proj:hover,.proj.active{border-color:var(--accent)}
 .proj img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.proj-card{display:flex;flex-direction:column;border-radius:10px;overflow:hidden;border:1px solid var(--border);background:var(--bg)}.proj-card.active{border-color:var(--accent)}
+.proj-card .proj{border:none;border-radius:0;width:100%}
+.proj-acts{display:flex;border-top:1px solid var(--border)}.proj-acts button{flex:1;background:none;border:none;color:var(--muted);font:600 12px Inter,sans-serif;padding:6px;cursor:pointer}
+.proj-acts button+button{border-left:1px solid var(--border)}.proj-acts button:hover{background:var(--surface2);color:var(--text)}
 .proj div{padding:8px 10px;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .proj.newp{display:grid;place-items:center;min-height:120px;color:var(--muted);border-style:dashed;font-weight:600}
 .palette .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:2px 4px 8px}
@@ -372,6 +376,21 @@ footer{border-top:1px solid var(--border);margin-top:16px;padding:24px 28px;disp
   footer{flex-direction:column;gap:10px}
 }
 body.touch .game-tip{top:66px}
+canvas.cam-drag{cursor:none}
+.gload{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:var(--bg);transition:opacity .4s}
+.gload.show{display:flex}.gload.done{opacity:0;pointer-events:none}
+.gl-card{width:min(420px,calc(100% - 40px));text-align:center}
+.gl-title{font:700 26px 'Space Grotesk',Inter,sans-serif;color:#fff;margin-bottom:4px}
+.gl-by{color:var(--muted);font-size:14px;min-height:20px;margin-bottom:22px}
+.gl-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:18px}
+.gl-bar i{display:block;height:100%;width:8%;background:linear-gradient(90deg,var(--accent),#6b91ff);border-radius:3px;transition:width .35s ease}
+.gl-steps{list-style:none;margin:0 auto 18px;padding:0;display:inline-grid;gap:8px;text-align:left;font-size:14px;color:var(--faint)}
+.gl-steps li{display:flex;align-items:center;gap:10px}
+.gl-steps li::before{content:'';width:14px;height:14px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box;flex:none}
+.gl-steps li.on{color:var(--text)}.gl-steps li.on::before{border-color:var(--accent);border-top-color:transparent;animation:sp .8s linear infinite}
+.gl-steps li.ok{color:var(--muted)}.gl-steps li.ok::before{background:#34c78a;border-color:#34c78a}
+.gl-tip{color:var(--faint);font-size:13px}
+@keyframes sp{to{transform:rotate(360deg)}}
 body.mouse-locked #gameWrap .game-area::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.35);pointer-events:none;z-index:4}.touch-hint{display:none}body.touch .touch-hint{display:inline}body.touch .mouse-hint{display:none}
 body.touch #gameWrap.open~.chat{top:58px;bottom:auto!important;flex-direction:column-reverse}
 body.touch #gameWrap.open~.chat .chat-panel{max-height:45vh}
@@ -392,6 +411,82 @@ body.touch #gameWrap.open~.chat .chat-panel{max-height:45vh}
 .bt-row i{flex:none;width:16px;height:16px;margin-top:1px;border-radius:50%;border:2px solid var(--border2)}
 .bt-row.done{color:var(--muted);text-decoration:line-through}.bt-row.done i{background:#34c78a;border-color:#34c78a}
 @media(max-width:700px){.build-tip{width:190px;font-size:12px;padding:8px 10px}.build-tip .bt-row small{display:none}}
+
+/* ===== terrain materials ===== */
+.tmat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin:4px 0 6px}
+.tmat button{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:500 12px Inter,sans-serif;cursor:pointer}
+.tmat button.on{border-color:var(--accent);background:rgba(79,124,255,.12)}.tmat i{width:12px;height:12px;border-radius:3px;flex:none}
+/* ===== servers ===== */
+.m-servers{margin:14px 0 4px}.m-servers:empty{display:none}
+.srv{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;margin-top:6px;background:var(--surface)}
+.srv-main{flex:1;min-width:0}.srv-n{color:var(--muted);font-size:13px;margin-left:8px}
+.srv-who{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12px;color:var(--faint)}
+.srv-empty{color:var(--faint);font-size:13px;padding:6px 0}
+/* ===== screenshots ===== */
+.m-media{display:flex;flex-direction:column;min-width:0;min-height:320px;background:var(--surface)}.m-media .thumb{flex:1;min-height:0!important}
+.m-shots{display:flex;gap:6px;padding:8px;overflow-x:auto;border-top:1px solid var(--border)}.m-shots:empty{display:none}
+.m-shots button{flex:none;width:76px;aspect-ratio:16/9;padding:0;border:2px solid transparent;border-radius:6px;overflow:hidden;background:var(--surface2);cursor:pointer}
+.m-shots button.on{border-color:var(--accent)}.m-shots img{width:100%;height:100%;object-fit:cover;display:block}
+.shot-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.shot-grid:empty{display:none}
+.shot{position:relative;border-radius:6px;overflow:hidden;border:1px solid var(--border)}.shot img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
+.shot button{position:absolute;right:4px;top:4px;background:rgba(11,13,18,.85);border:1px solid var(--border2);color:var(--text);border-radius:5px;font:600 11px Inter,sans-serif;padding:2px 6px;cursor:pointer}
+/* ===== Studio ===== */
+body.studio-on main{max-width:none;padding:0}
+body.studio-on footer{display:none}
+#view-create.active{display:flex;flex-direction:column;height:calc(100vh - 61px);min-height:520px}
+.st-ribbon{display:flex;align-items:stretch;gap:14px;padding:6px 12px;background:var(--surface);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.st-file{display:flex;align-items:center;gap:10px;padding-right:14px;border-right:1px solid var(--border);min-width:200px}
+.st-mark{display:grid;grid-template-columns:repeat(2,8px);gap:2px;flex:none}.st-mark i{width:8px;height:8px;border-radius:2px;background:var(--accent)}.st-mark i:nth-child(2),.st-mark i:nth-child(3){background:#fff}
+.st-name .eyebrow{font-size:10px;margin:0 0 1px}.st-name .title-input{font-size:15px;padding:2px 0;height:auto;width:200px}
+.st-groups{display:flex;align-items:stretch;gap:0;flex:1;flex-wrap:wrap}
+.st-group{display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:0 12px;border-right:1px solid var(--border)}
+.st-group.st-end{border-right:none;margin-left:auto;justify-content:center}
+.st-btns{display:flex;gap:2px;align-items:center;min-height:32px}
+.st-gl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin-top:2px}
+.st-btn{height:30px;padding:0 10px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--text);font:500 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.st-btn:hover{background:var(--surface2)}.st-btn:disabled{opacity:.4;cursor:default;background:transparent}
+.st-btn.on{background:rgba(79,124,255,.16);border-color:rgba(79,124,255,.55);color:#cdd9ff}
+.st-play{color:#7ee2b0}.st-play:hover{background:rgba(52,199,138,.12)}
+.st-grid{display:grid!important;grid-template-columns:230px minmax(0,1fr) 290px!important;gap:0!important;flex:1;min-height:0;margin:0!important}
+.st-panel{background:var(--surface);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.st-left{border-right:1px solid var(--border)}.st-right{border-left:1px solid var(--border)}
+.st-h{flex:none;font:600 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface)}
+.st-left .palette{border:none!important;border-radius:0!important;background:transparent!important;position:static!important;max-height:none!important;overflow-y:auto;flex:1;padding:10px}
+.st-tool-name{font:600 13px Inter,sans-serif;margin:2px 0 8px}
+.st-center{display:flex;flex-direction:column;min-width:0;min-height:0}
+.st-center .canvas-wrap{flex:1;height:auto!important;min-height:200px;border:none!important;border-radius:0!important}
+.st-viewbar{position:absolute;left:0;right:0;bottom:0;margin:0!important;padding:6px 10px!important;background:rgba(11,13,18,.82);border-top:1px solid var(--border);font-size:12px;gap:10px!important}
+.st-viewbar .hint-line{font-size:11px;color:var(--faint)}
+.st-dock{flex:none;height:300px;border-top:1px solid var(--border);display:flex;flex-direction:column;min-height:0;background:var(--surface)}
+.st-dock.closed{height:33px;overflow:hidden}
+.st-dock #pt-script{flex:1;overflow:auto;min-height:0}
+.st-dock .script-wrap{margin:0!important;border:none!important;border-radius:0!important}
+.st-mini{background:none;border:1px solid var(--border2);color:var(--muted);border-radius:6px;padding:2px 8px;font:600 11px Inter,sans-serif;cursor:pointer;text-transform:none;letter-spacing:0}
+.st-explorer{flex:0 0 42%;display:flex;flex-direction:column;min-height:0;border-bottom:1px solid var(--border)}
+.st-tree{overflow:auto;flex:1;padding:4px 0;font-size:13px}
+.tn-row{display:flex;align-items:center;gap:6px;width:100%;background:none;border:none;color:var(--text);font:inherit;padding:3px 10px;cursor:pointer;text-align:left}
+.tn-row:hover{background:var(--surface2)}
+.tn-kids{padding-left:14px}
+.tn-caret{width:10px;color:var(--faint);font-size:10px;flex:none}
+.tn-ic{width:12px;height:12px;border-radius:3px;flex:none;background:var(--border2)}
+.tn-row[style*='--tc'] .tn-ic{background:var(--tc)}
+body.studio-on .chat{right:304px!important}
+@media(max-width:1000px){body.studio-on .chat{right:12px!important}}
+.ic-ws{background:#4f7cff}.ic-blocks,.ic-type{background:#8a91a3}.ic-groups,.ic-group{background:#9a6bff}.ic-scripts,.ic-script{background:#f5c542}.ic-light{background:#ff9e6b;border-radius:50%}.ic-game{background:#34c78a}.ic-baseplate{background:#5a6274}
+.tn-l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tn-m{color:var(--faint);font-size:11px}
+.tn-empty{color:var(--faint);font-size:12px;padding:3px 10px 3px 30px}
+.st-props{flex:1;display:flex;flex-direction:column;min-height:0;overflow:auto}
+.st-props .panel-tabs{margin:8px 10px 0!important}
+.st-props .ptab{margin:0;padding:6px 10px 14px}
+.st-props .form-grid{grid-template-columns:1fr!important;padding:0!important;border:none!important;background:none!important}
+@media(max-width:1000px){
+  #view-create.active{height:auto;display:block}
+  .st-grid{grid-template-columns:1fr!important}
+  .st-panel{overflow:visible}.st-left .palette{max-height:none}
+  .st-center .canvas-wrap{height:56vh!important;flex:none}
+  .st-dock{height:auto}.st-explorer{flex:none;max-height:260px}
+  .st-file{min-width:0;border-right:none}
+}
 /* ===== v6 additions ===== */
 .skip{position:absolute;left:-999px;top:8px;z-index:999;background:var(--accent);color:#fff;padding:8px 12px;border-radius:8px}
 .skip:focus{left:8px}
@@ -621,7 +716,7 @@ kbd{font:12px ui-monospace,Menlo,monospace;background:var(--surface2);border:1px
 [data-theme=light] .tag,[data-theme=light] .card .tag2{background:rgba(255,255,255,.9);color:#141821}
 [data-theme=light] .stab.on,[data-theme=light] .code,[data-theme=light] .gutter{background:#0d1016}
 [data-theme=light] .modal{background:rgba(20,24,33,.45)}
-[data-theme=light] .auth{background:radial-gradient(circle at 25% 15%,#dfe6ff,transparent 50%),radial-gradient(circle at 85% 85%,#d8f0f6,transparent 50%),var(--bg)}
+[data-theme=light] .auth{background:var(--bg)}
 [data-theme=light] .msg .acts,[data-theme=light] .menu,[data-theme=light] .notif{background:#fff}
 [data-contrast=high]{--border:#5a6480;--border2:#8a94b0;--muted:#c4cad8;--faint:#a3abbe}
 [data-theme=light][data-contrast=high]{--border:#8a92a6;--border2:#5d6478;--muted:#2f3544;--faint:#4a5163}
@@ -709,33 +804,34 @@ kbd{font:12px ui-monospace,Menlo,monospace;background:var(--surface2);border:1px
   </section>
 
   <section class="view" id="view-create">
-    <div class="create-head">
-      <div><div class="eyebrow" id="projState">Draft</div><input class="title-input" id="worldName" placeholder="Untitled experience" maxlength="40" spellcheck="false" aria-label="Experience name"></div>
-      <div class="create-actions">
-        <button class="btn btn-secondary icon" id="undoBtn" title="Undo (Ctrl+Z)" aria-label="Undo" style="width:auto;padding:0 14px;font-size:14px">Undo</button>
-        <button class="btn btn-secondary icon" id="redoBtn" title="Redo (Ctrl+Y)" aria-label="Redo" style="width:auto;padding:0 14px;font-size:14px">Redo</button>
-        <button class="btn btn-secondary" id="projectsBtn">My projects</button>
-        <button class="btn btn-secondary" id="newBtn">New</button>
-        <button class="btn btn-secondary" id="testBtn">Test</button>
-        <button class="btn btn-primary" id="publishBtn">Publish</button>
+    <div class="st-ribbon">
+      <div class="st-file"><span class="st-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div class="st-name"><div class="eyebrow" id="projState">Draft</div><input class="title-input" id="worldName" placeholder="Untitled experience" maxlength="40" spellcheck="false" aria-label="Experience name"></div></div>
+      <div class="st-groups">
+        <div class="st-group"><div class="st-btns"><button class="st-btn" id="projectsBtn">Projects</button><button class="st-btn" id="newBtn">New</button></div><div class="st-gl">File</div></div>
+        <div class="st-group"><div class="st-btns"><button class="st-btn" id="undoBtn" title="Undo (Ctrl+Z)" aria-label="Undo">Undo</button><button class="st-btn" id="redoBtn" title="Redo (Ctrl+Y)" aria-label="Redo">Redo</button></div><div class="st-gl">Edit</div></div>
+        <div class="st-group"><div class="st-btns" id="ribbonTools"></div><div class="st-gl">Tools</div></div>
+        <div class="st-group"><div class="st-btns"><button class="st-btn st-play" id="testBtn">Play</button></div><div class="st-gl">Test</div></div>
+        <div class="st-group"><div class="st-btns"><button class="st-btn" id="shotBtn" title="Save the current view as a screenshot for your game page">Screenshot</button></div><div class="st-gl">Media</div></div>
+        <div class="st-group st-end"><div class="st-btns"><button class="btn btn-primary" id="publishBtn">Publish</button></div></div>
       </div>
     </div>
     <div class="projects" id="projects" hidden></div>
-    <div class="builder">
-      <div class="palette" id="palette"></div>
-      <div class="build-main">
-        <div class="canvas-wrap"><canvas id="buildCanvas" aria-label="3D build area"></canvas><div class="build-stats" id="buildStats"></div><div class="build-coords" id="buildCoords"></div></div>
-        <div class="build-bar">
+    <div class="builder st-grid">
+      <aside class="st-panel st-left"><div class="st-h">Toolbox</div><div class="palette" id="palette"></div></aside>
+      <div class="build-main st-center">
+        <div class="canvas-wrap"><canvas id="buildCanvas" aria-label="3D build area"></canvas><div class="build-stats" id="buildStats"></div><div class="build-coords" id="buildCoords"></div>
+          <div class="build-bar st-viewbar">
           <label class="chk"><input type="checkbox" id="bpToggle" checked> Baseplate</label>
           <div class="bp-colors" id="bpColors"></div>
           <label class="chk"><input type="checkbox" id="gridToggle"> Grid</label>
+          <label class="chk">Grid size <select id="gridStep" aria-label="Grid size"><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="8">8</option></select></label>
           <div style="flex:1"></div>
-          <span class="hint-line touch-hint" style="margin:0">Tap to place · Drag to turn · Pinch to zoom · Two fingers to move · Use the Erase tool to remove</span><span class="hint-line mouse-hint" style="margin:0">Click place · Right-click remove · Drag orbit · WASD pan · Q/E down/up · Scroll zoom · <button class="link-btn" id="keysBtn">All shortcuts</button></span>
+          <span class="hint-line touch-hint" style="margin:0">Tap to place · Drag to turn · Pinch to zoom · Two fingers to move · Use the Erase tool to remove</span><span class="hint-line mouse-hint" style="margin:0">Click place · Right-click remove · Hold right mouse to turn · Middle mouse to move · WASD pan · Q/E down/up · Scroll zoom · <button class="link-btn" id="keysBtn">All shortcuts</button></span>
         </div>
-        <div class="panel-tabs seg" id="panelTabs" role="tablist">
-          <button data-pt="script" class="active">Scripts</button><button data-pt="settings">Settings</button><button data-pt="env">Environment</button><button data-pt="versions">Versions</button>
         </div>
-        <div class="ptab" id="pt-script">
+        <div class="st-dock" id="stDock">
+          <div class="st-h st-dock-h"><span>Script and Output</span><button class="st-mini" id="dockToggle" aria-expanded="true">Hide</button></div>
+          <div id="pt-script">
           <div class="script-wrap">
             <div class="script-tabs" id="scriptTabs"></div>
             <div class="script-head">
@@ -762,10 +858,17 @@ kbd{font:12px ui-monospace,Menlo,monospace;background:var(--surface2);border:1px
             <div class="script-out" id="scriptOut"><div class="so-head">Output <span>from your last test</span></div><div id="scriptOutBody" class="so-body">Run Test to see prints and errors here.</div></div>
           </div>
         </div>
-        <div class="ptab" id="pt-settings" hidden></div>
-        <div class="ptab" id="pt-env" hidden></div>
-        <div class="ptab" id="pt-versions" hidden></div>
+        </div>
       </div>
+      <aside class="st-panel st-right">
+        <div class="st-explorer"><div class="st-h">Explorer</div><div class="st-tree" id="explorer" role="tree"></div></div>
+        <div class="st-props"><div class="st-h">Properties</div>
+          <div class="panel-tabs seg" id="panelTabs" role="tablist"><button data-pt="settings" class="active">Game</button><button data-pt="env">Environment</button><button data-pt="versions">Versions</button></div>
+          <div class="ptab" id="pt-settings"></div>
+          <div class="ptab" id="pt-env" hidden></div>
+          <div class="ptab" id="pt-versions" hidden></div>
+        </div>
+      </aside>
     </div>
   </section>
 
@@ -787,13 +890,14 @@ kbd{font:12px ui-monospace,Menlo,monospace;background:var(--surface2);border:1px
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="modal-box wide">
     <div class="m-top">
-      <div class="thumb" id="mThumb"></div>
+      <div class="m-media"><div class="thumb" id="mThumb"></div><div class="m-shots" id="mShots"></div></div>
       <div class="modal-info">
         <div class="m-tags" id="mTags"></div>
         <h2 id="mTitle"></h2>
         <div class="creator-line" id="mCreator"></div>
         <p id="mDesc"></p>
         <div class="stats" id="mStats"></div>
+        <div class="m-servers" id="mServers"></div>
         <div class="modal-actions">
           <button class="btn btn-primary" id="mPlay">Play</button>
           <button class="btn btn-secondary vote" id="mLike" aria-label="Like">Like <span></span></button>
@@ -885,12 +989,16 @@ kbd{font:12px ui-monospace,Menlo,monospace;background:var(--surface2);border:1px
     <span id="hStars"><span class="k">Stars</span><span id="gStars">0</span></span>
     <span id="hCp"><span class="k">Checkpoint</span><span id="gCp">0</span></span>
     <span id="hPlayers" style="display:none"></span>
-    <span class="hint" id="gHint">WASD move · Space jump · Shift sprint · Drag to look · V camera · F3 stats · Esc leave</span>
+    <span class="hint" id="gHint">Hold right mouse to look · WASD move · Space jump · Shift sprint · V camera · Esc leave</span>
     <button class="btn btn-secondary hud-btn" id="gStatsBtn" aria-label="Toggle performance stats">Stats</button>
     <button class="btn btn-secondary hud-btn" id="gRestart">Restart</button>
     <button class="btn btn-secondary hud-btn" id="gExit">Leave</button>
   </div>
   <div class="game-area">
+    <div class="gload" id="gLoad" aria-live="polite"><div class="gl-card"><div class="gl-title" id="glTitle"></div><div class="gl-by" id="glBy"></div>
+      <div class="gl-bar"><i id="glBar"></i></div>
+      <ul class="gl-steps"><li id="glWorld">Building the world</li><li id="glServer">Connecting to the server</li><li id="glPlayers">Finding other players</li></ul>
+      <div class="gl-tip" id="glTip"></div></div></div>
     <canvas id="game"></canvas>
     <div id="nametag"></div>
     <div class="gui" id="gUI"></div>
@@ -943,7 +1051,8 @@ const BT=[
  {k:'grass',n:'Grass',c:'#34c78a'},{k:'stone',n:'Stone',c:'#8a91a3'},{k:'wood',n:'Wood',c:'#c98a5a'},{k:'brick',n:'Brick',c:'#ef5a6f'},
  {k:'gold',n:'Gold',c:'#f5c542'},{k:'ice',n:'Ice',c:'#5ccfe6'},{k:'lava',n:'Lava',c:'#f08a3e'},{k:'star',n:'Star',c:'#f5c542'},
  {k:'spawn',n:'Spawn',c:'#4f7cff'},{k:'goal',n:'Goal',c:'#f2f2f2'},
- {k:'glass',n:'Glass',c:'#bfe6ff'},{k:'neon',n:'Neon',c:'#4f7cff'},{k:'concrete',n:'Concrete',c:'#d9dce3'}];
+ {k:'glass',n:'Glass',c:'#bfe6ff'},{k:'neon',n:'Neon',c:'#4f7cff'},{k:'concrete',n:'Concrete',c:'#d9dce3'},
+ {k:'sand',n:'Sand',c:'#e3cf8f'},{k:'snow',n:'Snow',c:'#f4f7fb'},{k:'rock',n:'Rock',c:'#5f6573'},{k:'dirt',n:'Dirt',c:'#8a6240'}];
 const LIM=32,YMAX=48,MAXBLOCKS=6000;
 const HEX=/^#[0-9a-fA-F]{6}$/;
 function shade(hex,a){const n=parseInt(String(hex).slice(1),16);const c=v=>Math.max(0,Math.min(255,v+a));return '#'+((c(n>>16)<<16)|(c(n>>8&255)<<8)|c(n&255)).toString(16).padStart(6,'0')}
@@ -1066,7 +1175,7 @@ function maybeTour(){if(!isAcct()||acting()||tutDone('tour')||needsConsent())ret
 function gameTipsStart(){if(!isAcct()||acting()||tutDone('game'))return;
   const g=G;const t=TOUCH;const tips=[
     ['move',t?'Move with the joystick: put your thumb anywhere on the left side.':'Move with W A S D or the arrow keys.'],
-    ['look',t?'Look around: drag on the right side. Pinch to zoom.':'Look around: click the game, then move your mouse. Scroll to zoom.'],
+    ['look',t?'Look around: drag on the right side. Pinch to zoom.':'Look around: hold the right mouse button and move the mouse. Scroll to zoom.'],
     ['jump',t?'Jump with the Jump button.':'Jump with Space.'],
     ['goal','Reach the checkered goal to finish. Stars give bonus Bloks.']];
   let i=0;const start={x:g.p.x,z:g.p.z,yaw:g.yaw,pitch:g.pitch,dist:g.dist};
@@ -1083,7 +1192,7 @@ function gameTipsStart(){if(!isAcct()||acting()||tutDone('game'))return;
     if(ok){i++;if(i>=tips.length)return finish();if(tips[i][0]==='look'){start.yaw=g.yaw;start.pitch=g.pitch;start.dist=g.dist}el.classList.add('ok');setTimeout(()=>el.classList.remove('ok'),300);draw()}},200);
 }
 // builder: a small checklist that ticks itself off
-const BUILD_TASKS=[['place','Place a block',()=>TOUCH?'Tap the ground':'Click the ground'],['turn','Turn the camera',()=>TOUCH?'Drag with one finger':'Click and drag'],['zoom','Zoom in or out',()=>TOUCH?'Pinch with two fingers':'Scroll the mouse wheel'],['test','Test your experience',()=>'Press Test above'],['publish','Publish it',()=>'Press Publish when you\'re happy']];
+const BUILD_TASKS=[['place','Place a block',()=>TOUCH?'Tap the ground':'Click the ground'],['turn','Turn the camera',()=>TOUCH?'Drag with one finger':'Hold the right mouse button and drag'],['zoom','Zoom in or out',()=>TOUCH?'Pinch with two fingers':'Scroll the mouse wheel'],['test','Test your experience',()=>'Press Play in the toolbar'],['publish','Publish it',()=>'Press Publish when you\'re happy']];
 let BTUT=null;
 function buildTipsStart(){if(!isAcct()||acting()||tutDone('build')||BTUT||!B.R)return;
   const done=new Set(Object.keys((state.tut||{}).bt||{}));const base={n:B.blocks.size,yaw:B.yaw,dist:B.dist};
@@ -1095,6 +1204,35 @@ function buildTipsStart(){if(!isAcct()||acting()||tutDone('build')||BTUT||!B.R)r
   const stop=()=>{clearInterval(T);el.remove();BTUT=null};
   BTUT={mark,stop};draw();
 }
+/* ---- Studio: explorer tree ---- */
+let EXP_SIG='';const EXP_OPEN=new Set(['ws','blocks','scripts']);
+function renderExplorer(force){
+  const el=$('#explorer');if(!el||!B.blocks)return;
+  const counts=new Map(),groups=new Map();for(const [,v] of B.blocks){counts.set(v.t,(counts.get(v.t)||0)+1);if(v.g)groups.set(v.g,(groups.get(v.g)||0)+1)}
+  const sig=[...counts].join()+'|'+[...groups].join()+'|'+B.scripts.map(x=>x.n).join()+'|'+B.tab+'|'+B.baseplate+'|'+B.sel.size+'|'+[...EXP_OPEN].join();
+  if(sig===EXP_SIG&&!force)return;EXP_SIG=sig;
+  const n=[...counts.values()].reduce((a,b)=>a+b,0);
+  const node=(id,label,meta,kids,extra='')=>{const open=EXP_OPEN.has(id);return `<div class="tn" role="treeitem" aria-expanded="${kids?open:''}"><button class="tn-row" data-tn="${id}" ${extra}><span class="tn-caret">${kids?(open?'▾':'▸'):''}</span><span class="tn-ic ic-${id.split(':')[0]}"></span><span class="tn-l">${label}</span>${meta!=null?`<span class="tn-m">${meta}</span>`:''}</button>${kids&&open?`<div class="tn-kids" role="group">${kids}</div>`:''}</div>`};
+  const typeKids=[...counts].sort((a,b)=>b[1]-a[1]).map(([t,c])=>node('type:'+t,esc(BT[t].n),c.toLocaleString(),null,`title="Select all ${esc(BT[t].n)} blocks" style="--tc:${BT[t].c}"`)).join('')||'<div class="tn-empty">No blocks yet</div>';
+  const groupKids=[...groups].map(([g,c])=>node('group:'+g,esc(g),c,null,'title="Select this group"')).join('');
+  const scriptKids=B.scripts.map((x,i)=>node('script:'+i,esc(x.n),i===B.tab?'open':null,null,'title="Open this script"')).join('');
+  el.innerHTML=node('ws','Workspace',null,
+      (B.baseplate?node('baseplate','Baseplate',null,null,'title="Baseplate settings"'):'')+
+      node('blocks','Blocks',n.toLocaleString(),typeKids)+
+      (groups.size?node('groups','Models',groups.size,groupKids):''))+
+    node('light','Lighting',null,null,'title="Sky, sun, fog and water"')+
+    node('scripts','Scripts',B.scripts.length,scriptKids)+
+    node('game','Game settings',null,null,'title="Speed, jump, camera and more"');
+  el.querySelectorAll('[data-tn]').forEach(b=>b.onclick=()=>{const id=b.dataset.tn,[kind,arg]=id.split(':');
+    if(['ws','blocks','groups','scripts'].includes(id)){EXP_OPEN.has(id)?EXP_OPEN.delete(id):EXP_OPEN.add(id);renderExplorer(true);return}
+    if(kind==='type'||kind==='group'){const keys=[...B.blocks].filter(([,v])=>kind==='type'?v.t===+arg:v.g===arg).map(([k])=>k);if(B.tool!=='select')setTool('select');B.sel=new Set(keys);drawSel();renderPalette();renderExplorer(true);return}
+    if(kind==='script'){B.tab=+arg;renderScriptTabs();loadEditor();renderExplorer(true);$('#stDock').classList.remove('closed');$('#scriptBox').focus();return}
+    if(id==='light'||id==='baseplate'){renderPanel('env');return}
+    if(id==='game'){renderPanel('settings');return}
+  });
+}
+setInterval(()=>{if(currentView==='create')renderExplorer()},700);
+$('#dockToggle').onclick=()=>{const d=$('#stDock');const c=d.classList.toggle('closed');$('#dockToggle').textContent=c?'Show':'Hide';$('#dockToggle').setAttribute('aria-expanded',!c)};
 function replayTutorial(){state.tut={};save();if(BTUT)BTUT.stop();show('discover');startTour()}
 
 /* ================= legal, age check, concerns ================= */
@@ -1369,13 +1507,13 @@ const SKIES={day:{n:'Day',top:'#5aa8f5',bot:'#d5ecff',sun:.75,hemi:.95,sc:'#ffff
   overcast:{n:'Overcast',top:'#7d8798',bot:'#d3d8e0',sun:.35,hemi:1.05,sc:'#ffffff'},space:{n:'Space',top:'#000000',bot:'#120a26',sun:.9,hemi:.45,sc:'#ffffff',stars:true},
   alien:{n:'Alien',top:'#2b0b3a',bot:'#2bd4a5',sun:.6,hemi:.8,sc:'#c8ffe9'}};
 const DEF_ENV={sky:'day',sun:55,fog:0,clouds:true,water:false,wlevel:2,wcolor:'#3a8ee6'};
-const DEF_SET={speed:7.5,jump:11.2,grav:30,sprint:true,health:0,scale:1,cam:'both'};
+const DEF_SET={speed:7.5,jump:11.2,grav:30,sprint:true,health:0,scale:1,cam:'both',maxp:12};
 const num0=(v,d)=>{v=+v;return isFinite(v)?v:d};
 function envOf(w){const e={...DEF_ENV,...(w&&w.env&&typeof w.env==='object'?w.env:{})};
   return {sky:SKIES[e.sky]?e.sky:'day',sun:clamp(num0(e.sun,55),5,175),fog:clamp(num0(e.fog,0),0,1),clouds:!!e.clouds,water:!!e.water,wlevel:clamp(Math.round(num0(e.wlevel,2)),0,30),wcolor:HEX.test(e.wcolor||'')?e.wcolor:'#3a8ee6'}}
 function setOf(w){const s={...DEF_SET,...(w&&w.set&&typeof w.set==='object'?w.set:{})};
   return {speed:clamp(num0(s.speed,7.5),1,30),jump:clamp(num0(s.jump,11.2),0,30),grav:clamp(num0(s.grav,30),2,100),sprint:s.sprint!==false,
-    health:[0,50,100,200,500].includes(+s.health)?+s.health:0,scale:clamp(num0(s.scale,1),.5,2),cam:['third','first','both'].includes(s.cam)?s.cam:'both'}}
+    health:[0,50,100,200,500].includes(+s.health)?+s.health:0,scale:clamp(num0(s.scale,1),.5,2),cam:['third','first','both'].includes(s.cam)?s.cam:'both',maxp:Math.round(clamp(num0(s.maxp,12),1,30))}}
 function worldScripts(w){
   if(w&&Array.isArray(w.scripts))return w.scripts.filter(s=>s&&typeof s.c==='string').slice(0,12).map(s=>({n:String(s.n||'Script').replace(/[^\w \-]/g,'').slice(0,24)||'Script',c:s.c.slice(0,20000)}));
   return w&&typeof w.script==='string'&&w.script.trim()?[{n:'Main',c:w.script.slice(0,20000)}]:[]}
@@ -1495,7 +1633,8 @@ function show(v){
   currentView=v;
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('active',e.id==='view-'+v));
   document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('active',e.dataset.view===v));
-  if(v==='create'){initBuilder();setTimeout(buildTipsStart,300)}
+  document.body.classList.toggle('studio-on',v==='create');
+  if(v==='create'){initBuilder();setTimeout(buildTipsStart,300);setTimeout(renderExplorer,50)}
   if(v==='avatar')initAvatarStage();
   if(v==='mod')renderModView();
   if(v==='profile')renderProfile();
@@ -1533,7 +1672,7 @@ function allWorlds(includeHidden){
     out.push({id:w.id,title:filterText(String(w.title||'Untitled experience').slice(0,40)).text,blocks:w.blocks,scripts:worldScripts(w),script:w.script,
       baseplate:w.baseplate===true,bpColor:w.bpColor,created:+w.created||+String(w.id).slice(1,14)||0,updated:+w.updated||0,desc:filterText(String(w.desc||'').slice(0,500)).text,
       genre:GENRES.includes(w.genre)?w.genre:'Other',tags:(Array.isArray(w.tags)?w.tags:[]).slice(0,5).map(t=>filterText(String(t).slice(0,20)).text),vis,notes:filterText(String(w.notes||'').slice(0,160)).text,
-      env:w.env,set:w.set,thumb:typeof w.thumb==='string'&&w.thumb.startsWith('data:image/jpeg;base64,')&&w.thumb.length<60000?w.thumb:null,
+      env:w.env,set:w.set,thumb:typeof w.thumb==='string'&&w.thumb.startsWith('data:image/jpeg;base64,')&&w.thumb.length<60000?w.thumb:null,shots:(Array.isArray(w.shots)?w.shots:[]).filter(u=>typeof u==='string'&&u.startsWith('data:image/jpeg;base64,')&&u.length<40000).slice(0,3),
       custom:true,owner:pid,creator:String(uname||'player').slice(0,16),mine,community:!mine,blockedCreator:blocked.has(pid)})};
   if(isAcct())state.worlds.forEach(w=>add(w,ACC.id,state.name));
   for(const [pid,p] of Object.entries(ACC.players)){
@@ -1619,6 +1758,9 @@ function openModal(id){
 function renderModal(){
   const c=current;if(!c)return;const r=rec(c.id),s=stats();const goal=hasGoal(c);
   $('#mThumb').innerHTML=`<img alt="" src="${c.thumb||thumbFor(c)}">`;$('#mTitle').textContent=c.title;
+  {const shots=c.shots||[];const all=shots.length?[c.thumb||thumbFor(c),...shots]:[];
+    $('#mShots').innerHTML=all.map((u,i)=>`<button class="${i===0?'on':''}" data-shot="${i}" aria-label="${i?'Screenshot '+i:'Thumbnail'}"><img alt="" src="${u}"></button>`).join('');
+    $('#mShots').querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>{$('#mThumb').innerHTML=`<img alt="" src="${all[+b.dataset.shot]}">`;$('#mShots').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))})}
   $('#mTags').innerHTML=c.custom?`<span class="g">${esc(c.genre)}</span>${c.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}${featured(c.id)?'<span class="g">Featured</span>':''}${c.vis!=='public'?`<span>${esc(c.vis)}</span>`:''}`:`<span class="g">${c.diff}</span><span>Classic</span>`;
   $('#mCreator').innerHTML=c.custom?`by <button class="cr" data-prof="${esc(c.owner)}">@${esc(c.creator)}</button>${c.community?' <button class="link-btn" id="mReportUser">Report player</button>':''}`:'by <b>Blokburst</b>';
   const nb=c.custom?decodeBlocks(c.blocks).length:0;const sc=c.custom?worldScripts(c).length:0;
@@ -1641,6 +1783,7 @@ function renderModal(){
   if(c.mine){const wk=s.week[c.id]||0;$('#mAnalytics').innerHTML=`<div class="label" style="margin-bottom:8px">Your analytics</div><div class="an-grid">${[[s.plays[c.id]||0,'Total visits'],[playerCount(c.id),'Unique players'],[wk,'Players this week'],[s.likes[c.id]||0,'Likes'],[s.dislikes[c.id]||0,'Dislikes'],[s.favs[c.id]||0,'Favorites'],[s.comments[c.id]||0,'Comments']].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>`}
   else $('#mAnalytics').innerHTML='';
   if(goal)renderLeaderboard(c.id);else $('#mLb').innerHTML='';
+  renderServers();
   renderComments();
   const ru=$('#mReportUser');if(ru)ru.onclick=()=>openReport({kind:'player',uid:c.owner,username:c.creator});
   $('#mCreator').querySelectorAll('[data-prof]').forEach(b=>b.onclick=()=>{closeModal();openProfile(b.dataset.prof)});
@@ -1682,6 +1825,17 @@ function renderComments(){const c=current;const el=$('#mComments');if(!c||!c.cus
   el.querySelectorAll('[data-prof]').forEach(b=>b.onclick=()=>{closeModal();openProfile(b.dataset.prof)});
 }
 let CMT_LAST=0;
+function renderServers(){const el=$('#mServers');const c=current;if(!el)return;
+  if(!c||!c.custom||!MP.lobby){el.innerHTML='';return}
+  const srv=[...serversOf(c)].sort((a,b)=>a[0]-b[0]),max=maxPlayers(c);
+  const name=u=>{const d=ACC.players[u];return d&&d.username?esc(d.username):'Player'};
+  el.innerHTML=`<div class="label">Servers</div>`+(srv.length?srv.map(([n,l])=>`<div class="srv"><div class="srv-main"><b>Server ${n}</b><span class="srv-n">${l.length} / ${max} players</span>
+      <div class="srv-who">${l.slice(0,6).map(u=>`<span>@${name(u)}</span>`).join('')}${l.length>6?`<span>+${l.length-6} more</span>`:''}</div></div>
+      <button class="btn btn-secondary" data-srvjoin="${n}" ${l.length>=max?'disabled':''}>${l.length>=max?'Full':'Join'}</button></div>`).join('')
+    :`<div class="srv-empty">No one is playing right now. Press Play to start a server.</div>`);
+  el.querySelectorAll('[data-srvjoin]').forEach(b=>b.onclick=()=>{const cc=current;closeModal();startGame(cc,false,{server:+b.dataset.srvjoin})});
+}
+setInterval(()=>{if($('#modal').classList.contains('open'))renderServers()},3000);
 function closeModal(){$('#modal').classList.remove('open');clearHash()}
 $('#mClose').onclick=closeModal;
 $('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
@@ -1954,7 +2108,7 @@ let G=null,GR=null;const gameCv=$('#game');
 let TOUCH=matchMedia('(pointer:coarse)').matches;if(TOUCH)document.body.classList.add('touch');
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!TOUCH){TOUCH=true;document.body.classList.add('touch');if(G)syncTouchPad()}},true);
 function setFP(g,on){g.fp=on;g.av.visible=!on;$('#nametag').style.visibility=on?'hidden':''}
-function startGame(c,isTest){
+function startGame(c,isTest,opts){
   if(!GR)GR=mkRenderer(gameCv,true);
   const L=c.custom?worldLevel(c):courseLevel(c);
   const S=new T.Scene();let sun,env=null,envR=null;
@@ -1970,23 +2124,24 @@ function startGame(c,isTest){
      maxhp:set.health||100,hp:set.health||100,healthOn:set.health>0,events:[],lastGround:null,logs:[],ui:new Map(),fps:60,scriptErrors:0,
      camT:new T.Vector3(L.spawn.x,L.spawn.y+1.3,L.spawn.z)};
   av.rotation.y=Math.PI;
-  G.sandbox=!!(c.custom&&L.sandbox);
+  G.sandbox=!!(c.custom&&L.sandbox);G.wantServer=opts&&opts.server||0;
   $('#gUI').innerHTML='';
   $('#hTime').style.display=G.sandbox?'none':'';$('#hCp').style.display=G.sandbox||c.custom?'none':'';$('#hStars').style.display=G.sandbox&&!L.stars.length?'none':'';
   $('#gTitle').textContent=c.title+(isTest?' - test':'');$('#gStars').textContent='0';$('#gCp').textContent='0';$('#gTime').textContent='0:00.0';
   $('#gRestart').style.display='';$('#nametag').textContent=state.name;$('#banner').classList.remove('show');
   $('#gameWrap').classList.add('open');$('#gMsg').classList.remove('show');$('#gConsole').classList.remove('show');$('#gConsole').innerHTML='';
   $('#gDebug').classList.toggle('show',!!PREFS.fps);syncTouchPad();setTimeout(gameTipsStart,400);
-  $('#gHint').textContent=`WASD move · Space jump${set.sprint?' · Shift sprint':''} · Drag to look${set.cam==='both'?' · V camera':''} · F3 stats · / chat · Esc leave`;
+  $('#gHint').textContent=`Hold right mouse to look · WASD move · Space jump${set.sprint?' · Shift sprint':''}${set.cam==='both'?' · V camera':''} · / chat · Esc leave`;
   setFP(G,set.cam==='first');
   const scripts=c.custom?worldScripts(c):[];
   if(scripts.some(s=>s.c.trim())){G.script=makeScript(scripts,G);if(G.script)G.script.call('onStart',[])}
-  updateHealthHUD();mpJoin(G);
+  {const s0=safeSpot(G,L.spawn);Object.assign(G.p,{x:s0.x,y:s0.y,z:s0.z});G.spawn={...s0};G.camT.set(s0.x,s0.y+1.3,s0.z)}
+  updateHealthHUD();loadingStart(G);mpJoin(G);
   if(!isTest&&c.custom){const r=rec(c.id);r.last=Date.now();state.records[c.id]=r}
   {const id=++LOOP_ID;requestAnimationFrame(t=>gameLoop(t,id))}
 }
 function teardownGame(){
-  if(!G)return null;const g=G;G=null;mpLeave();$('#gameWrap').classList.remove('open');if(g.script)g.script.close();
+  if(!G)return null;const g=G;G=null;mpLeave();$('#gLoad').classList.remove('show','done');$('#gameWrap').classList.remove('open');if(g.script)g.script.close();
   g.ui.forEach(el=>el.remove());g.ui.clear();
   disposeTree(g.S);if(g.S.background&&g.S.background.dispose)g.S.background.dispose();return g;
 }
@@ -2002,7 +2157,7 @@ function exitGame(){
   if(earned){state.bloks+=earned;updateWallet();toast(`+${earned} Bloks`)}
   save();renderRows($('#searchBox').value);
 }
-function restartGame(){if(!G)return;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const c=G.c,t=G.isTest;teardownGame();startGame(c,t)}
+function restartGame(){if(!G)return;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const c=G.c,t=G.isTest,sv=G.server;teardownGame();startGame(c,t,{server:sv})}
 $('#gExit').onclick=exitGame;
 $('#gRestart').onclick=e=>{e.currentTarget.blur();restartGame()};
 $('#gExit').addEventListener('click',e=>e.currentTarget.blur());
@@ -2013,7 +2168,10 @@ addEventListener('keydown',e=>{if(!G||typing())return;const k=e.key.toLowerCase(
     if(k==='v'&&G.set.cam==='both')setFP(G,!G.fp);
     if(e.key==='F3'){e.preventDefault();$('#gDebug').classList.toggle('show')}}
   G.keys[k]=true;if([' ','arrowup','arrowleft','arrowright','arrowdown'].includes(k))e.preventDefault();if(k==='escape'&&!mouseLocked()&&performance.now()-LOCK.off>400)exitGame()});
-addEventListener('keyup',e=>{if(G)G.keys[e.key.toLowerCase()]=false});
+addEventListener('keyup',e=>{if(!G)return;G.keys[e.key.toLowerCase()]=false;
+  // Some keys swallow the release of other keys (Cmd on Mac, Alt menus): let go of everything.
+  if(['meta','alt','control','os'].includes(e.key.toLowerCase()))G.keys={}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G)G.keys={}});
 addEventListener('blur',()=>{if(G)G.keys={}});
 let gDrag=false;
 ['#game','#heroCanvas','#avatarCanvas','#buildCanvas'].forEach(sel=>$(sel).addEventListener('contextmenu',e=>e.preventDefault()));
@@ -2028,14 +2186,16 @@ function unlockMouse(){if(mouseLocked()&&document.exitPointerLock)document.exitP
 document.addEventListener('pointerlockchange',()=>{const on=mouseLocked();document.body.classList.toggle('mouse-locked',on);
   if(on){gDrag=false;if(!LOCK.told){LOCK.told=true;toast('Press Esc to get your mouse back')}}else LOCK.off=performance.now()});
 document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input,textarea,select,[contenteditable]'))unlockMouse()});
-gameCv.addEventListener('pointerdown',e=>{capt(gameCv,e.pointerId);if(e.pointerType==='touch'){GT.set(e.pointerId,{x:e.clientX,y:e.clientY});gPinch=tDist(GT);return}if(e.button===0&&!mouseLocked()){lockMouse()}gDrag=!mouseLocked()});
-const gUp=e=>{if(e.pointerType==='touch'){GT.delete(e.pointerId);gPinch=tDist(GT);return}gDrag=false};
+gameCv.addEventListener('pointerdown',e=>{capt(gameCv,e.pointerId);if(e.pointerType==='touch'){GT.set(e.pointerId,{x:e.clientX,y:e.clientY});gPinch=tDist(GT);return}
+  if(e.button===2){gDrag=true;gameCv.classList.add('cam-drag')}});
+const gUp=e=>{if(e.pointerType==='touch'){GT.delete(e.pointerId);gPinch=tDist(GT);return}if(e.button===2||e.type==='pointercancel'||!(e.buttons&2)){gDrag=false;gameCv.classList.remove('cam-drag')}};
+addEventListener('blur',()=>{gDrag=false;gameCv.classList.remove('cam-drag')});
 gameCv.addEventListener('pointerup',gUp);gameCv.addEventListener('pointercancel',gUp);
 gameCv.addEventListener('pointermove',e=>{if(!G)return;
   if(e.pointerType==='touch'){const t=GT.get(e.pointerId);if(!t)return;const dx=e.clientX-t.x,dy=e.clientY-t.y;t.x=e.clientX;t.y=e.clientY;
     if(GT.size>=2){const d=tDist(GT);if(gPinch&&d&&!G.fp)G.dist=clamp(G.dist*gPinch/d,3,24*G.set.scale);gPinch=d;return}
     const s=(PREFS.sens||1)*1.4,inv=PREFS.invert?-1:1;G.yaw-=dx*.006*s;if(G.fp)G.look=clamp(G.look-dy*.004*s*inv,-1.3,1.3);else G.pitch=clamp(G.pitch+dy*.004*s*inv,-.05,1.2);return}
-  if(!gDrag&&!mouseLocked())return;const s=PREFS.sens||1,inv=PREFS.invert?-1:1;
+  if(!gDrag||!(e.buttons&2)){if(gDrag&&!(e.buttons&2)){gDrag=false;gameCv.classList.remove('cam-drag')}return}const s=PREFS.sens||1,inv=PREFS.invert?-1:1;
   G.yaw-=e.movementX*.006*s;
   if(G.fp)G.look=clamp(G.look-e.movementY*.004*s*inv,-1.3,1.3);else G.pitch=clamp(G.pitch+e.movementY*.004*s*inv,-.05,1.2)});
 gameCv.addEventListener('wheel',e=>{if(!G)return;e.preventDefault();if(G.fp)return;G.dist=clamp(G.dist+e.deltaY*.01,3,24*G.set.scale)},{passive:false});
@@ -2046,7 +2206,7 @@ document.querySelectorAll('#touchPad [data-k]').forEach(b=>{
 $('#tView').addEventListener('pointerdown',e=>{e.preventDefault();if(G&&G.set.cam==='both')setFP(G,!G.fp)});
 function syncTouchPad(){$('#touchPad').classList.toggle('show',TOUCH&&!!G);if(!G)return;
   $('#tSprint').hidden=!G.set.sprint;$('#tView').hidden=G.set.cam!=='both';$('#tSprint').classList.remove('on');
-  $('#gHint').textContent=TOUCH?'Left side: move · Right side: drag to look, pinch to zoom':'Click to look around · WASD move · Space jump · Shift sprint · V camera · Esc frees mouse, Esc again leaves'}
+  $('#gHint').textContent=TOUCH?'Left side: move · Right side: drag to look, pinch to zoom':'Hold right mouse to look · WASD move · Space jump · Shift sprint · V camera · Esc leave'}
 // joystick: touch anywhere on the left half
 const JOY={id:null,ox:0,oy:0};
 $('#joyZone').addEventListener('pointerdown',e=>{if(!G)return;e.preventDefault();JOY.id=e.pointerId;capt($('#joyZone'),e.pointerId);
@@ -2062,7 +2222,19 @@ function updateHealthHUD(){const g=G;const el=$('#gHealth');if(!g||!g.healthOn){
 function finishGame(){if(!G||G.done)return;G.done=true;G.finish=performance.now()-G.start;
   $('#bannerTitle').textContent=G.sandbox?'You won!':'Course cleared';
   $('#gTime').textContent=fmtTime(G.finish);$('#bannerTime').textContent=(G.sandbox?'':fmtTime(G.finish)+' · ')+G.stars+' stars';$('#banner').classList.add('show');G.events.push(['onWin',[]]);setTimeout(()=>{if(G&&G.done)exitGame()},2600)}
-function respawn(g){const sp=!g.spawnSet&&g.L.spawns&&g.L.spawns.length?g.L.spawns[Math.floor(Math.random()*g.L.spawns.length)]:g.spawn;
+// Finds a spot with solid ground under it and room to stand. Falls back to the nearest safe block top.
+function safeSpot(g,sp){
+  const L=g.L,HW=g.hw,PH=g.ph,solid=L.boxes.filter(b=>b.type!=='lava'&&!b.move&&!b.removed);
+  const top=b=>b.cy+b.h/2;
+  const blocked=(x,y,z)=>solid.some(b=>x+HW>b.cx-b.w/2&&x-HW<b.cx+b.w/2&&z+HW>b.cz-b.d/2&&z-HW<b.cz+b.d/2&&y+PH>b.cy-b.h/2+.02&&y<top(b)-.02);
+  const under=solid.filter(b=>Math.abs(sp.x-b.cx)<=b.w/2+.01&&Math.abs(sp.z-b.cz)<=b.d/2+.01&&top(b)<=sp.y+.6).sort((a,b)=>top(b)-top(a));
+  for(const b of under){const y=top(b);if(!blocked(sp.x,y+.01,sp.z))return {x:sp.x,y:y+.01,z:sp.z}}
+  let best=null,bd=1e9;
+  for(const b of solid){if(b.w>4)continue;const y=top(b);if(blocked(b.cx,y+.01,b.cz))continue;const d=Math.hypot(b.cx-sp.x,b.cz-sp.z)+Math.abs(y-sp.y)*.5;if(d<bd){bd=d;best={x:b.cx,y:y+.01,z:b.cz}}}
+  if(!best){const bp=solid.find(b=>b.type==='baseplate');if(bp)best={x:sp.x,y:top(bp)+.01,z:sp.z}}
+  return best||{x:sp.x,y:sp.y+.01,z:sp.z};
+}
+function respawn(g){let sp=!g.spawnSet&&g.L.spawns&&g.L.spawns.length?g.L.spawns[Math.floor(Math.random()*g.L.spawns.length)]:g.spawn;sp=safeSpot(g,sp);
   Object.assign(g.p,{x:sp.x,y:sp.y+.01,z:sp.z,vx:0,vy:0,vz:0,ground:null});g.hp=g.maxhp;g.events.push(['onDeath',[]]);updateHealthHUD()}
 function step(dt){
   const {p,L,keys}=G;G.t+=dt;const HW=G.hw,PH=G.ph;
@@ -2085,6 +2257,11 @@ function step(dt){
   const near=L.big.slice();{const bx=Math.round(p.x),bz=Math.round(p.z),by=Math.floor(p.y),r=Math.ceil(HW)+1,hy=Math.ceil(PH)+1;
     for(let x=bx-r;x<=bx+r;x++)for(let z=bz-r;z<=bz+r;z++)for(let y=by-2;y<=by+hy;y++){const o=L.map.get(x+','+y+','+z);if(o&&o.t!=null&&!o.removed)near.push(o)}}
   const ov=b=>p.x+HW>b.cx-b.w/2&&p.x-HW<b.cx+b.w/2&&p.z+HW>b.cz-b.d/2&&p.z-HW<b.cz+b.d/2&&p.y+PH>b.cy-b.h/2&&p.y<b.cy+b.h/2;
+  // Stuck inside a block (bad spawn, a block placed on you, a moving part): climb out on top instead of being shoved sideways.
+  for(let i=0;i<4;i++){const inside=near.find(b=>b.type!=='lava'&&!b.move&&ov(b)&&p.y<b.cy+b.h/2-.08&&p.y+PH>b.cy-b.h/2+.08&&p.x>b.cx-b.w/2+.02&&p.x<b.cx+b.w/2-.02&&p.z>b.cz-b.d/2+.02&&p.z<b.cz+b.d/2-.02);
+    if(!inside)break;p.y=inside.cy+inside.h/2+.01;p.vy=Math.max(0,p.vy);G.unstuck=(G.unstuck||0)+1}
+  // Nothing should push a player faster than they can run, except falling.
+  const vmax=G.speed*3;if(Math.abs(p.vx)>vmax)p.vx=Math.sign(p.vx)*vmax;if(Math.abs(p.vz)>vmax)p.vz=Math.sign(p.vz)*vmax;
   p.x+=p.vx*dt;for(const b of near){if(b.type!=='lava'&&ov(b)){p.x=p.vx>0?b.cx-b.w/2-HW-1e-4:b.cx+b.w/2+HW+1e-4;p.vx=0}}
   p.z+=p.vz*dt;for(const b of near){if(b.type!=='lava'&&ov(b)){p.z=p.vz>0?b.cz-b.d/2-HW-1e-4:b.cz+b.d/2+HW+1e-4;p.vz=0}}
   p.y+=p.vy*dt;p.ground=null;
@@ -2103,12 +2280,43 @@ function step(dt){
   if(dead)respawn(G);
 }
 let LOOP_ID=0;
+const LOAD_TIPS=['Tip: hold the right mouse button to look around.','Tip: Shift runs, Space jumps.','Tip: press F3 to see connection info.','Tip: checkpoints save your progress in obbies.','Tip: be kind in chat. Moderators can see reports.'];
+function loadingStart(g){
+  const solo=!MP.lobby||g.isTest;
+  g.loading={t0:performance.now(),frames:0,solo,okAt:0};
+  const c=g.c;$('#glTitle').textContent=c.title||c.name||'Loading';
+  const by=c.custom&&c.by?'by @'+(ACC.players[c.by]&&ACC.players[c.by].username||'a player'):'';$('#glBy').textContent=by;
+  $('#glTip').textContent=LOAD_TIPS[Math.floor(Math.random()*LOAD_TIPS.length)];
+  ['glWorld','glServer','glPlayers'].forEach(id=>{$('#'+id).className='';});
+  $('#glServer').style.display=$('#glPlayers').style.display=solo?'none':'';
+  $('#glBar').style.width='8%';$('#gLoad').classList.remove('done');$('#gLoad').classList.add('show');
+}
+function loadingTick(now){
+  const L=G.loading;if(!L)return;L.frames++;
+  const world=L.frames>=3,el=now-L.t0;
+  const st=L.solo?'connected':window.BB_RT?(BB_RT.rooms[MP.roomName]||'connecting'):(MP.room?'connected':'connecting');
+  const server=L.solo||st==='connected';
+  if(server&&!L.okAt)L.okAt=now;
+  const players=L.solo||(L.okAt&&now-L.okAt>700);
+  $('#glWorld').className=world?'ok':'on';
+  $('#glServer').className=server?'ok':world?'on':'';
+  $('#glPlayers').className=players?'ok':server?'on':'';
+  $('#glBar').style.width=(8+(world?30:0)+(server?32:Math.min(28,el/250))+(players?30:0))+'%';
+  const timeout=el>8000;
+  if(world&&players&&el>650||world&&timeout){
+    G.loading=null;G.start=performance.now();G.last=now;G.keys={};
+    const s=safeSpot(G,G.spawn);Object.assign(G.p,{x:s.x,y:s.y,z:s.z,vx:0,vy:0,vz:0,ground:null});
+    if(timeout&&!server)toast('Playing now. Other players will appear when the connection is ready.');
+    $('#gLoad').classList.add('done');setTimeout(()=>{if(!G||!G.loading)$('#gLoad').classList.remove('show','done')},450);
+  }
+}
 function gameLoop(now,id){
   if(!G||id!==LOOP_ID)return;const again=()=>requestAnimationFrame(t=>gameLoop(t,id));
   const dtAll=Math.min((now-G.last)/1000,.05);G.last=now;G.fps=G.fps*.92+(1/Math.max(dtAll,1e-3))*.08;
   if(!fit(GR,G.cam)){again();return}
-  if(dtAll>0){const n=Math.max(1,Math.ceil(dtAll/(1/120)));for(let i=0;i<n;i++){step(dtAll/n);if(!G)return}}
-  if(G.script){const ev=G.events;G.events=[];for(const [f,a] of ev){G.script.call(f,a);if(!G)return}G.script.call('onUpdate',[dtAll]);if(!G)return;G.script.timers(now);if(!G)return}else G.events=[];
+  if(G.loading){loadingTick(now);G.last=now}
+  else if(dtAll>0){const n=Math.max(1,Math.ceil(dtAll/(1/120)));for(let i=0;i<n;i++){step(dtAll/n);if(!G)return}}
+  if(G.script&&!G.loading){const ev=G.events;G.events=[];for(const [f,a] of ev){G.script.call(f,a);if(!G)return}G.script.call('onUpdate',[dtAll]);if(!G)return;G.script.timers(now);if(!G)return}else G.events=[];
   if(G.envChange){const ch=envOf({env:G.envChange});G.envChange=null;
     G.S.remove(G.envR.extras);G.S.remove(G.envR.hemi);G.S.remove(G.envR.sun);G.S.remove(G.envR.sun.target);disposeTree(G.envR.extras);
     G.env=ch;G.envR=applyEnv(G.S,ch,30);G.sun=G.envR.sun}
@@ -2146,14 +2354,28 @@ async function initRoom(){
   MP.lobby.onPeers(ch=>{MP.lobbyPeers=ch.peers;if(currentView==='discover'&&!G&&!typing())renderRows($('#searchBox').value);if(currentView==='social'&&!typing())renderSocial()},()=>{});
   setLobbyPresence();
 }
-function setLobbyPresence(){if(!MP.lobby||!isAcct())return;const where=G&&!G.isTest?roomName(G.c):'home';
+function setLobbyPresence(){if(!MP.lobby||!isAcct())return;const where=G&&!G.isTest?(G.room||roomName(G.c)):'home';
   const inv=(state.presence||{}).mode==='invisible';MP.lobby.presence({where:inv?'home':where,inv:inv?1:null}).catch(()=>{})}
 function liveCount(id){if(!MP.lobby)return 0;const rn=roomName({id});const seen=new Set();
-  for(const p of MP.lobbyPeers){if(p.presence&&p.presence.where===rn)seen.add(p.peer)}return seen.size}
+  for(const p of MP.lobbyPeers){const w=p.presence&&p.presence.where;if(w===rn||typeof w==='string'&&w.startsWith(rn+'~'))seen.add(p.peer)}return seen.size}
+/* ---- servers: one game can have several rooms, each with a player limit ---- */
+const serverRoom=(c,n)=>n>1?(roomName(c)+'~'+n).slice(0,56):roomName(c);
+function serverNum(where,c){const base=roomName(c);if(where===base)return 1;if(typeof where==='string'&&where.startsWith(base+'~'))return +where.slice(base.length+1)||0;return 0}
+function serversOf(c){const m=new Map();if(!MP.lobby)return m;const seen=new Set();
+  for(const p of MP.lobbyPeers){const pr=p.presence||{};if(!pr.where||pr.inv||p.isMe&&!G)continue;const n=serverNum(pr.where,c);if(!n||seen.has(p.peer))continue;seen.add(p.peer);
+    if(!m.has(n))m.set(n,[]);m.get(n).push(p.by)}return m}
+const maxPlayers=c=>setOf(c).maxp;
+function pickServer(c,want){const srv=serversOf(c),max=maxPlayers(c);
+  if(want&&(srv.get(want)||[]).length<max)return want;
+  if(want)toast('That server is full, so you joined another one.');
+  const open=[...srv].filter(([,l])=>l.length<max).sort((a,b)=>b[1].length-a[1].length||a[0]-b[0]);
+  if(open.length)return open[0][0];let n=1;while(srv.has(n))n++;return n}
+function whereServer(uid){const p=MP.lobbyPeers.find(x=>x.by===uid&&x.presence&&x.presence.where&&x.presence.where!=='home'&&!x.presence.inv);if(!p)return 0;
+  const w=whereIs(uid);return w?serverNum(p.presence.where,w):0}
 function whereIs(uid){if(!MP.lobby)return null;const p=MP.lobbyPeers.find(x=>x.by===uid&&x.presence&&x.presence.where&&x.presence.where!=='home'&&!x.presence.inv);
-  if(!p)return null;return itemList(true).find(w=>roomName(w)===p.presence.where)||null}
+  if(!p)return null;const base=String(p.presence.where).split('~')[0];return itemList(true).find(w=>roomName(w)===base)||null}
 async function mpJoin(g){
-  if(!MP.lobby||g.isTest)return;const rn=roomName(g.c);
+  if(!MP.lobby||g.isTest)return;g.server=pickServer(g.c,g.wantServer);const rn=serverRoom(g.c,g.server);g.room=rn;
   try{const room=await MP.lobby.join(rn);if(G!==g){room.leave().catch(()=>{});return}
     MP.room=room;MP.roomName=rn;
     MP.unsubs.push(room.onPeers(ch=>mpPeers(g,ch),()=>{}));
@@ -2356,14 +2578,16 @@ const TOOLS=[['build','Build'],['paint','Paint'],['erase','Erase'],['select','Se
 function blockButtons(){return `<div class="blocks">${BT.map((b,i)=>`<button data-i="${i}" class="${B.type===i?'active':''}"><i style="background:${swatchBg(b)}${b.k==='star'?';transform:rotate(45deg) scale(.7)':''}${b.k==='neon'?';box-shadow:0 0 8px '+b.c:''}"></i>${b.n}</button>`).join('')}</div>`}
 function colorRow(){return `<div class="sw-row">${PAINT.map(c=>`<button class="sw ${B.color===c?'active':''}" data-c="${c||''}" title="${c||'Block default color'}" aria-label="${c||'Default color'}" style="background:${c||'repeating-linear-gradient(45deg,#2a2d35 0 4px,#3a3f4c 4px 8px)'}"></button>`).join('')}<input type="color" id="customColor" title="Custom color" value="${B.color||'#4f7cff'}" style="width:22px;height:22px;border:none;background:none;padding:0;cursor:pointer"></div>`}
 function renderPalette(){
-  const p=$('#palette');let h=`<div class="label">Tools</div><div class="tools">${TOOLS.map(([k,n],i)=>`<button data-tool="${k}" class="${B.tool===k?'active':''}" title="${n} (${i+1})">${n}</button>`).join('')}</div>`;
+  const p=$('#palette');let h=`<div class="st-tool-name">${(TOOLS.find(t=>t[0]===B.tool)||['',''])[1]}</div>`;
+  $('#ribbonTools').innerHTML=TOOLS.map(([k,n],i)=>`<button data-tool="${k}" class="st-btn ${B.tool===k?'on':''}" title="${n} (${i+1})" aria-pressed="${B.tool===k}">${n}</button>`).join('');
+  $('#ribbonTools').querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
   if(B.tool==='build'||B.tool==='paint'||B.tool==='erase'){
     h+=`<div class="sub"><div class="label" style="margin:0">Brush size</div><div class="row2">${[1,2,3,5].map(n=>`<button class="pbtn ${B.brush===n?'on':''}" data-brush="${n}">${n}×${n}</button>`).join('')}</div></div>`;
     if(B.tool!=='erase')h+=`<div class="label">Blocks</div>${blockButtons()}<div class="label" style="margin-top:6px">Color</div>${colorRow()}`;
   }else if(B.tool==='select'){
     const s=selInfo();
     h+=`<div class="sub">${s?`<b>${s.n.toLocaleString()} selected</b><span class="muted">Size ${s.w} × ${s.h} × ${s.d} · from (${s.x0}, ${s.y0}, ${s.z0})${s.locked?` · ${s.locked} locked`:''}</span>
-      <div class="label" style="margin:4px 0 0">Move by</div><div class="xyz"><input class="mini-in" id="mvx" type="number" value="1" aria-label="X"><input class="mini-in" id="mvy" type="number" value="0" aria-label="Y"><input class="mini-in" id="mvz" type="number" value="0" aria-label="Z"><button class="pbtn" id="mvGo">Move</button></div>
+      <div class="label" style="margin:4px 0 0">Move by</div><div class="xyz"><input class="mini-in" id="mvx" type="number" value="${B.gridStep||1}" aria-label="X"><input class="mini-in" id="mvy" type="number" value="0" aria-label="Y"><input class="mini-in" id="mvz" type="number" value="0" aria-label="Z"><button class="pbtn" id="mvGo">Move</button></div>
       <div class="row2"><button data-sa="rotate">Rotate 90°</button><button data-sa="dup">Duplicate</button><button data-sa="del">Delete</button></div>
       <div class="row2"><button data-sa="ground">Align to ground</button><button data-sa="center">Center</button><button data-sa="paint">Paint</button></div>
       <div class="row2"><button data-sa="lock">${s.locked===s.n?'Unlock':'Lock'}</button><button data-sa="group">Group…</button><button data-sa="asset">Save as model</button></div>
@@ -2375,7 +2599,8 @@ function renderPalette(){
   }else if(B.tool==='terrain'){
     h+=`<div class="sub"><div class="row2">${[['raise','Raise'],['lower','Lower'],['flatten','Flatten'],['smooth','Smooth'],['paint','Paint']].map(([k,n])=>`<button class="pbtn ${B.terrain.mode===k?'on':''}" data-tm="${k}">${n}</button>`).join('')}</div>
       <label class="muted">Brush size <span class="val">${B.terrain.size}</span><input type="range" min="1" max="8" value="${B.terrain.size}" id="tSize"></label>
-      <span class="muted">Uses the block and color picked below. Click or hold Shift and click repeatedly to sculpt.</span>
+      <div class="label" style="margin:4px 0 0">Quick material</div><div class="tmat">${[['Grass',0],['Sand',13],['Snow',14],['Rock',15],['Dirt',16],['Stone',1]].map(([n,t])=>`<button class="${B.type===t&&!B.color?'on':''}" data-tmat="${t}" title="${n}"><i style="background:${BT[t].c}"></i>${n}</button>`).join('')}</div>
+      <span class="muted">Click to sculpt once, or hold the left mouse button and drag to keep sculpting.</span>
       <div class="label" style="margin:4px 0 0">Generate hills</div>
       <label class="muted">Size <span class="val" id="gRv">20</span><input type="range" min="6" max="32" value="20" id="gR"></label>
       <label class="muted">Height <span class="val" id="gHv">4</span><input type="range" min="1" max="12" value="4" id="gH"></label>
@@ -2399,6 +2624,7 @@ function renderPalette(){
   const cc=$('#customColor');if(cc)cc.oninput=e=>{B.color=e.target.value};
   p.querySelectorAll('[data-brush]').forEach(b=>b.onclick=()=>{B.brush=+b.dataset.brush;renderPalette()});
   p.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{B.terrain.mode=b.dataset.tm;renderPalette()});
+  p.querySelectorAll('[data-tmat]').forEach(b=>b.onclick=()=>{B.type=+b.dataset.tmat;B.color=null;renderPalette()});
   const ts=$('#tSize');if(ts)ts.oninput=e=>{B.terrain.size=+e.target.value;e.target.previousElementSibling.textContent=B.terrain.size};
   ['gR','gH'].forEach(id=>{const el=$('#'+id);if(el)el.oninput=e=>$('#'+id+'v').textContent=e.target.value});
   const gb=$('#genBtn');if(gb)gb.onclick=()=>{const R=+$('#gR').value,H=+$('#gH').value,island=$('#gIsland').checked;const t=SOLID(B.type)?B.type:0;
@@ -2434,10 +2660,13 @@ function modelList(all){
 function addRecent(id){const r=[id,...store.get('recentModels',[]).filter(x=>x!==id)].slice(0,12);store.set('recentModels',r)}
 
 /* ---- scene ---- */
+function makeGrid(){const g=B.gridStep||1,vis=B.grid?B.grid.visible:true;if(B.grid){B.S.remove(B.grid);B.grid.geometry.dispose();B.grid.material.dispose()}
+  const cells=Math.floor((2*LIM+1)/g),size=cells*g;B.grid=new T.GridHelper(size,cells,0xffffff,0xffffff);B.grid.material.transparent=true;B.grid.material.opacity=g>1?.32:.25;
+  B.grid.position.set(-(LIM+.5)+size/2,.003,-(LIM+.5)+size/2);B.grid.visible=vis;B.S.add(B.grid)}
 function initBuilder(){
   if(B.R)return;
   const cv=$('#buildCanvas');B.R=mkRenderer(cv,true);B.S=new T.Scene();
-  B.grid=new T.GridHelper(2*LIM+1,2*LIM+1,0xffffff,0xffffff);B.grid.material.transparent=true;B.grid.material.opacity=.25;B.grid.position.y=.003;B.S.add(B.grid);
+  B.gridStep=+store.get('gridStep',1)||1;makeGrid();
   B.base=new T.Mesh(new T.PlaneGeometry(2*LIM+1,2*LIM+1),std('#4f86c6',{roughness:1,transparent:true}));B.base.rotation.x=-Math.PI/2;B.base.receiveShadow=true;B.S.add(B.base);
   B.ghost=new T.Mesh(new T.BoxGeometry(1.04,1.04,1.04),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false}));B.ghost.visible=false;B.S.add(B.ghost);
   B.cam=new T.PerspectiveCamera(45,1,.1,800);B.yaw=.75;B.pitch=.7;B.dist=34;B.target=new T.Vector3(0,0,0);
@@ -2462,11 +2691,15 @@ function initBuilder(){
       if(down){if(!down.drag&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>8)down.drag=true;
         if(down.drag){const s=(PREFS.sens||1)*1.3;B.yaw-=dx*.008*s;B.pitch=clamp(B.pitch+dy*.006*s*(PREFS.invert?-1:1),.08,1.52);B.ghost.visible=false}}
       return}
-    if(down){if(!down.drag&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>5)down.drag=true;
-      if(down.drag){const s=PREFS.sens||1;B.yaw-=e.movementX*.008*s;B.pitch=clamp(B.pitch+e.movementY*.006*s*(PREFS.invert?-1:1),.08,1.52);B.ghost.visible=false;return}}
+    if(down){if(!down.drag&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>5){down.drag=true;if(down.btn===2||down.btn===1)cv.classList.add('cam-drag')}
+      if(down.drag&&down.btn===0&&B.tool==='terrain'){const now=performance.now();if(now-(down.lastT||0)>110){down.lastT=now;const h=pick(e);if(h){const c=h.target||h.place;terrainAt(c[0],c[2])}}return}
+      if(down.drag&&down.btn===2){const s=PREFS.sens||1;B.yaw-=e.movementX*.008*s;B.pitch=clamp(B.pitch+e.movementY*.006*s*(PREFS.invert?-1:1),.08,1.52);B.ghost.visible=false;return}
+      if(down.drag&&down.btn===1){const sp=B.dist*.0022,mx=-e.movementX*sp,mz=-e.movementY*sp,c=Math.cos(B.yaw),sn=Math.sin(B.yaw);
+        B.target.x=clamp(B.target.x+(mx*c+mz*sn),-LIM,LIM);B.target.z=clamp(B.target.z+(-mx*sn+mz*c),-LIM,LIM);B.ghost.visible=false;return}}
     hover(e);
   });
-  cv.addEventListener('pointerup',e=>{bUp(e);if(down&&!down.drag)clickBuild(e,down);down=null;if(e.pointerType!=='touch')hover(e)});
+  cv.addEventListener('pointerup',e=>{bUp(e);cv.classList.remove('cam-drag');if(down&&!down.drag&&down.btn!==1)clickBuild(e,down);down=null;if(e.pointerType!=='touch')hover(e)});
+  cv.addEventListener('auxclick',e=>e.preventDefault());
   cv.addEventListener('pointerleave',()=>{B.ghost.visible=false;$('#buildCoords').textContent=''});
   cv.addEventListener('wheel',e=>{e.preventDefault();B.dist=clamp(B.dist+e.deltaY*.03,5,140)},{passive:false});
   addEventListener('keydown',builderKeys);
@@ -2488,6 +2721,8 @@ function applyBaseplate(){
 }
 $('#bpToggle').onchange=e=>{B.baseplate=e.target.checked;applyBaseplate();renderPalette();saveDraft()};
 $('#gridToggle').onchange=e=>{B.showGrid=e.target.checked;applyBaseplate()};
+$('#gridStep').value=String(+store.get('gridStep',1)||1);
+$('#gridStep').onchange=e=>{B.gridStep=+e.target.value;store.set('gridStep',B.gridStep);if(B.R){makeGrid();applyBaseplate()}if(B.tool==='select')renderPalette();toast('Grid size '+B.gridStep+'. Move steps now use this size.')};
 function bmat(t,c){const k=BT[t].k,col=c||BT[t].c,key=t+'|'+col;if(B.matCache[key])return B.matCache[key];let m;
   if(k==='goal')m=[0,1,2,3,4,5].map(i=>i===2?std('#fff',{map:checkerTex()}):std(c||'#e8eaf0'));
   else if(k==='lava'||k==='neon')m=std(col,{emissive:col,emissiveIntensity:k==='neon'?1:.6});
@@ -2617,18 +2852,23 @@ function tickBuilder(dt){
   if(B.wantThumb){B.wantThumb=false;const c=document.createElement('canvas');c.width=320;c.height=200;const x=c.getContext('2d');const src=B.R.domElement;
     const ar=src.width/src.height,tw=src.height*1.6;const sx=ar>1.6?(src.width-tw)/2:0,sw=ar>1.6?tw:src.width,sh=ar>1.6?src.height:src.width/1.6,sy=ar>1.6?0:(src.height-sh)/2;
     x.drawImage(src,sx,sy,sw,sh,0,0,320,200);B.thumb=c.toDataURL('image/jpeg',.72);saveDraft();renderPanel('settings');toast('Thumbnail updated')}
+  if(B.wantShot){B.wantShot=false;B.shots=B.shots||[];if(B.shots.length>=3){toast('You can have 3 screenshots. Remove one first.');return}
+    const c=document.createElement('canvas');c.width=400;c.height=225;const x=c.getContext('2d');const src=B.R.domElement;const ar=src.width/src.height,R=400/225;
+    let sw=src.width,sh=src.height,sx=0,sy=0;if(ar>R){sw=src.height*R;sx=(src.width-sw)/2}else{sh=src.width/R;sy=(src.height-sh)/2}
+    x.drawImage(src,sx,sy,sw,sh,0,0,400,225);let q=.62,u=c.toDataURL('image/jpeg',q);while(u.length>38000&&q>.3){q-=.08;u=c.toDataURL('image/jpeg',q)}
+    B.shots.push(u);saveDraft();renderPanel('settings');toast(`Screenshot saved (${B.shots.length} of 3). It goes live when you publish.`)}
 }
 /* ---- projects ---- */
 const serialize=()=>[...B.blocks].map(([k,v])=>[...pk(k),v.t,v.c||null,v.l?1:0,v.g||'']);
 function projectData(){return {blocks:encodeBlocks(serialize()),name:$('#worldName').value,scripts:B.scripts.map(s=>({n:s.n,c:s.c})),baseplate:B.baseplate,bpColor:B.bpColor,
-  editingId:B.editingId,meta:{...B.meta},env:{...B.env},set:{...B.set},thumb:B.thumb}}
+  editingId:B.editingId,meta:{...B.meta},env:{...B.env},set:{...B.set},thumb:B.thumb,shots:B.shots||[]}}
 function applyProject(p){
   B.blocks=new Map();
   for(const b of decodeBlocks(p.blocks)){const [x,y,z,t]=b.slice(0,4).map(Number);if(BT[t]&&[x,y,z].every(Number.isFinite)&&inBounds([x,y,z]))
     B.blocks.set(ck(x,y,z),{t,c:typeof b[4]==='string'&&HEX.test(b[4])?b[4]:null,l:b[5]?1:0,g:b[6]||undefined})}
   B.baseplate=p.baseplate!==false;B.bpColor=HEX.test(p.bpColor||'')?p.bpColor:'#8a91a3';B.editingId=p.editingId||null;
   if(B.editingId&&!state.worlds.some(w=>w.id===B.editingId))B.editingId=null;
-  B.meta={...defaultMeta(),...(p.meta||{})};B.env=envOf(p);B.set=setOf(p);B.thumb=typeof p.thumb==='string'&&p.thumb.startsWith('data:image/jpeg')?p.thumb:null;
+  B.meta={...defaultMeta(),...(p.meta||{})};B.env=envOf(p);B.set=setOf(p);B.thumb=typeof p.thumb==='string'&&p.thumb.startsWith('data:image/jpeg')?p.thumb:null;B.shots=(Array.isArray(p.shots)?p.shots:[]).filter(u=>typeof u==='string'&&u.startsWith('data:image/jpeg;base64,')&&u.length<40000).slice(0,3);
   B.scripts=worldScripts(p);if(!B.scripts.length)B.scripts=[{n:'Main',c:''}];B.tab=0;B.err=null;B.lastLogs=[];
   B.sel=new Set();B.undo=[];B.redo=[];B.model=null;
   $('#worldName').value=p.name||'';$('#bpToggle').checked=B.baseplate;
@@ -2637,7 +2877,7 @@ function applyProject(p){
 }
 let draftT=null;function saveDraft(){clearTimeout(draftT);draftT=setTimeout(()=>store.set('draft',projectData()),400)}
 function worldToProject(w){return {blocks:w.blocks,name:w.title,scripts:worldScripts(w),baseplate:w.baseplate===true,bpColor:w.bpColor,editingId:w.id,
-  meta:{desc:w.desc||'',genre:w.genre||'Other',tags:Array.isArray(w.tags)?w.tags:[],vis:w.vis||'public',notes:w.notes||''},env:w.env,set:w.set,thumb:w.thumb}}
+  meta:{desc:w.desc||'',genre:w.genre||'Other',tags:Array.isArray(w.tags)?w.tags:[],vis:w.vis||'public',notes:w.notes||''},env:w.env,set:w.set,thumb:w.thumb,shots:w.shots}}
 function loadProject(w){initBuilder();applyProject(worldToProject(w));saveDraft();$('#projects').hidden=true;toast(`Editing “${w.title}”`)}
 function newProject(tpl){initBuilder();if(!tpl)return openTemplates();applyProject(makeTemplate(tpl));saveDraft();$('#projects').hidden=true;toast('New experience')}
 function updateProjState(){
@@ -2649,10 +2889,21 @@ function updateProjState(){
 $('#worldName').addEventListener('input',saveDraft);
 $('#newBtn').onclick=()=>openTemplates();
 $('#projectsBtn').onclick=()=>{const p=$('#projects');p.hidden=!p.hidden;if(p.hidden)return;
-  p.innerHTML=`<button class="proj newp" data-np="1">＋ New experience</button>`+state.worlds.map(w=>`<button class="proj ${w.id===B.editingId?'active':''}" data-pid="${esc(w.id)}"><img alt="" src="${thumbFor({...w,custom:true})}"><div>${esc(w.title)}${w.vis&&w.vis!=='public'?` <span class="pill blue">${esc(w.vis)}</span>`:''}</div></button>`).join('');
+  renderProjects()};
+function renderProjects(){const p=$('#projects');
+  p.innerHTML=`<button class="proj newp" data-np="1">＋ New experience</button>`+state.worlds.map(w=>`<div class="proj-card ${w.id===B.editingId?'active':''}"><button class="proj" data-pid="${esc(w.id)}"><img alt="" src="${w.thumb||thumbFor({...w,custom:true})}"><div>${esc(w.title)}${w.vis&&w.vis!=='public'?` <span class="pill blue">${esc(w.vis)}</span>`:''}</div></button>
+    <div class="proj-acts"><button data-pdup="${esc(w.id)}">Duplicate</button><button data-pdel="${esc(w.id)}">Delete</button></div></div>`).join('');
   p.querySelector('[data-np]').onclick=()=>openTemplates();
-  p.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>{const w=state.worlds.find(x=>x.id===b.dataset.pid);if(w)loadProject(w)})};
+  p.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>{const w=state.worlds.find(x=>x.id===b.dataset.pid);if(w)loadProject(w)});
+  p.querySelectorAll('[data-pdup]').forEach(b=>b.onclick=()=>{const w=state.worlds.find(x=>x.id===b.dataset.pdup);if(!w)return;
+    const copy={...JSON.parse(JSON.stringify(w)),id:'w'+Date.now()+Math.random().toString(36).slice(2,5),title:(String(w.title).slice(0,32)+' (copy)'),vis:'private',created:Date.now(),updated:Date.now()};
+    const worlds=[copy,...state.worlds];if(JSON.stringify({...accountDoc(),worlds}).length>250000)return toast('Your account is out of space. Delete an old experience first.');
+    state.worlds=worlds;save();renderProjects();toast('Copied as a private experience')});
+  p.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=async()=>{const w=state.worlds.find(x=>x.id===b.dataset.pdel);if(!w)return;
+    if(!await confirmDlg('Delete this experience?',`“${w.title}” will be removed for everyone.`,'Delete'))return;
+    state.worlds=state.worlds.filter(x=>x.id!==w.id);delete state.records[w.id];if(B.editingId===w.id){B.editingId=null;saveDraft();updateProjState()}save();renderProjects();renderRows($('#searchBox').value);toast('Experience deleted')})}
 function buildWorld(){const pd=projectData();return {custom:true,id:'__test',title:pd.name.trim()||'Untitled experience',blocks:pd.blocks,scripts:pd.scripts,baseplate:pd.baseplate,bpColor:pd.bpColor,env:pd.env,set:pd.set}}
+$('#shotBtn').onclick=()=>{B.wantShot=true;renderPanel('settings')};
 $('#testBtn').onclick=()=>{if(BTUT)BTUT.mark('test');B.err=null;startGame(buildWorld(),true)};
 $('#publishBtn').onclick=async()=>{if(BTUT)BTUT.mark('publish');
   const arr=serialize();if(!arr.length&&!B.baseplate)return toast('Add some blocks first');
@@ -2663,7 +2914,7 @@ $('#publishBtn').onclick=async()=>{if(BTUT)BTUT.mark('publish');
   const w={id:prev?prev.id:'w'+Date.now()+Math.random().toString(36).slice(2,5),title:name,blocks:pd.blocks,scripts:pd.scripts.filter(s=>s.c.trim()||pd.scripts.length===1),
     baseplate:B.baseplate,bpColor:B.bpColor,created:prev?(prev.created||Date.now()):Date.now(),updated:Date.now(),
     desc:B.meta.desc.slice(0,500),genre:GENRES.includes(B.meta.genre)?B.meta.genre:'Other',tags:B.meta.tags.slice(0,5),vis:['public','unlisted','private'].includes(B.meta.vis)?B.meta.vis:'public',
-    notes:(B.meta.notes||'').slice(0,160),env:{...B.env},set:{...B.set},thumb:B.thumb||undefined};
+    notes:(B.meta.notes||'').slice(0,160),env:{...B.env},set:{...B.set},thumb:B.thumb||undefined,shots:(B.shots||[]).slice(0,3)};
   const worlds=prev?state.worlds.map(x=>x.id===w.id?w:x):[w,...state.worlds];
   if(JSON.stringify({...accountDoc(),worlds}).length>250000)return toast('Your account is out of space. Remove blocks, a custom thumbnail, or an old experience.');
   state.worlds=worlds;B.editingId=w.id;save();addVersion(prev?'Updated':'Published');saveDraft();updateProjState();renderRows($('#searchBox').value);
@@ -2673,7 +2924,9 @@ $('#publishBtn').onclick=async()=>{if(BTUT)BTUT.mark('publish');
 /* ---- side panels ---- */
 document.querySelectorAll('#panelTabs [data-pt]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#panelTabs [data-pt]').forEach(x=>x.classList.toggle('active',x===b));renderPanel(b.dataset.pt)});
 function renderPanel(which){
-  ['script','settings','env','versions'].forEach(k=>$('#pt-'+k).hidden=k!==which);
+  if(which==='script'||!which)which=(document.querySelector('#panelTabs .active')||{dataset:{pt:'settings'}}).dataset.pt;
+  $('#pt-script').hidden=false;['settings','env','versions'].forEach(k=>$('#pt-'+k).hidden=k!==which);
+  document.querySelectorAll('#panelTabs [data-pt]').forEach(x=>x.classList.toggle('active',x.dataset.pt===which));
   if(which==='settings'){const m=B.meta,s=B.set;
     $('#pt-settings').innerHTML=`<div class="form-grid">
       <h3>About</h3>
@@ -2685,6 +2938,10 @@ function renderPanel(which){
       <h3>Thumbnail</h3>
       <div class="full" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><img class="thumb-prev" alt="Thumbnail" src="${B.thumb||thumbFor({...buildWorld(),id:'__preview',updated:Date.now()})}">
         <div style="display:flex;flex-direction:column;gap:8px"><button class="btn btn-secondary" id="thumbCap">Use current camera view</button>${B.thumb?'<button class="btn btn-secondary" id="thumbAuto">Use automatic thumbnail</button>':''}<span class="muted" style="color:var(--faint);font-size:12px">Frame your build in the editor, then capture it.</span></div></div>
+      <div class="full"><div class="label">Screenshots <span class="muted">(${(B.shots||[]).length} of 3)</span></div>
+        <div class="shot-grid">${(B.shots||[]).map((u,i)=>`<div class="shot"><img alt="Screenshot ${i+1}" src="${u}"><button data-shotdel="${i}" aria-label="Remove screenshot ${i+1}">Remove</button></div>`).join('')}</div>
+        <button class="btn btn-secondary" id="shotCap" ${(B.shots||[]).length>=3?'disabled':''}>Add screenshot from camera</button>
+        <span class="muted" style="display:block;color:var(--faint);font-size:12px;margin-top:6px">Shown on your game page. You can also use the Screenshot button in the toolbar.</span></div>
       <h3>Gameplay</h3>
       <label>Walk speed <span class="val" id="vSpeed">${s.speed}</span><input type="range" min="2" max="20" step=".5" id="sSpeed" value="${s.speed}"></label>
       <label>Jump power <span class="val" id="vJump">${s.jump}</span><input type="range" min="0" max="25" step=".2" id="sJump" value="${s.jump}"></label>
@@ -2692,6 +2949,7 @@ function renderPanel(which){
       <label>Character size <span class="val" id="vScale">${s.scale}×</span><input type="range" min=".5" max="2" step=".1" id="sScale" value="${s.scale}"></label>
       <label>Health<select id="sHealth">${[[0,'Off (lava is instant)'],[50,'50'],[100,'100'],[200,'200'],[500,'500']].map(([v,n])=>`<option value="${v}" ${s.health===v?'selected':''}>${n}</option>`).join('')}</select></label>
       <label>Camera<select id="sCam"><option value="both" ${s.cam==='both'?'selected':''}>Player choice (V switches)</option><option value="third" ${s.cam==='third'?'selected':''}>Third person only</option><option value="first" ${s.cam==='first'?'selected':''}>First person only</option></select></label>
+      <label>Players per server <span class="val" id="vMaxp">${s.maxp}</span><input type="range" id="sMaxp" min="1" max="30" value="${s.maxp}"></label>
       <label class="chk"><input type="checkbox" id="sSprint" ${s.sprint?'checked':''}> Allow sprinting (Shift)</label>
       <div class="full" style="color:var(--faint);font-size:12.5px">Add several Spawn blocks and players start at a random one. Scripts can change all of these while the game runs.</div>
     </div>`;
@@ -2700,8 +2958,9 @@ function renderPanel(which){
     bind('sVis',el=>m.vis=el.value);bind('sNotes',el=>m.notes=el.value);
     bind('sSpeed',el=>{s.speed=+el.value;$('#vSpeed').textContent=s.speed});bind('sJump',el=>{s.jump=+el.value;$('#vJump').textContent=s.jump});
     bind('sGrav',el=>{s.grav=+el.value;$('#vGrav').textContent=s.grav});bind('sScale',el=>{s.scale=+el.value;$('#vScale').textContent=s.scale+'×'});
-    bind('sHealth',el=>s.health=+el.value);bind('sCam',el=>s.cam=el.value);bind('sSprint',el=>s.sprint=el.checked);
-    $('#thumbCap').onclick=()=>{B.wantThumb=true};const ta=$('#thumbAuto');if(ta)ta.onclick=()=>{B.thumb=null;saveDraft();renderPanel('settings')};
+    bind('sHealth',el=>s.health=+el.value);bind('sMaxp',el=>{s.maxp=+el.value;$('#vMaxp').textContent=s.maxp});bind('sCam',el=>s.cam=el.value);bind('sSprint',el=>s.sprint=el.checked);
+    $('#thumbCap').onclick=()=>{B.wantThumb=true};$('#shotCap').onclick=()=>{B.wantShot=true};
+    document.querySelectorAll('[data-shotdel]').forEach(b=>b.onclick=()=>{B.shots.splice(+b.dataset.shotdel,1);saveDraft();renderPanel('settings')});const ta=$('#thumbAuto');if(ta)ta.onclick=()=>{B.thumb=null;saveDraft();renderPanel('settings')};
   }else if(which==='env'){const e=B.env;const presets=store.get('envPresets',[]);
     $('#pt-env').innerHTML=`<div class="form-grid">
       <h3>Sky</h3><div class="full" style="display:flex;gap:8px;flex-wrap:wrap">${Object.entries(SKIES).map(([k,v])=>`<button class="tpl" data-sky="${k}" style="width:110px;${e.sky===k?'border-color:var(--accent)':''}"><span class="sw" style="display:block;height:44px;background:linear-gradient(${v.top},${v.bot})"></span><div style="padding:6px 8px"><b style="font-size:13px">${v.n}</b></div></button>`).join('')}</div>
@@ -2854,7 +3113,7 @@ function renderScriptOut(){const logs=B.lastLogs||[];B.err=null;
   $('#scriptOutBody').innerHTML=logs.length?logs.map(l=>`<div class="${l.err?'err':''}">[${(l.at/1000).toFixed(1)}s] ${esc(l.t)}</div>`).join(''):'Run Test to see prints and errors here.';
   renderScriptTabs();renderGutter();
   if(B.err){const i=B.scripts.findIndex(s=>s.n===B.err.tab);if(i>=0&&i!==B.tab){B.tab=i;loadEditor();renderScriptTabs()}ta.scrollTop=Math.max(0,(B.err.line-4)*20.8);syncScroll();
-    if(currentView==='create'){document.querySelectorAll('#panelTabs [data-pt]').forEach(x=>x.classList.toggle('active',x.dataset.pt==='script'));['script','settings','env','versions'].forEach(k=>$('#pt-'+k).hidden=k!=='script')}}
+    if(currentView==='create'){renderPanel('settings')}}
 }
 $('#keysBtn').onclick=()=>dialog({title:'Keyboard shortcuts',cancel:'',ok:'Close',body:`<div class="keys-table">
   <kbd>1</kbd><span>Build</span><kbd>2</kbd><span>Paint</span><kbd>3</kbd><span>Erase</span><kbd>4</kbd><span>Select</span><kbd>5</kbd><span>Terrain</span><kbd>6</kbd><span>Models</span>
@@ -3076,7 +3335,7 @@ function renderProfile(){
   if(q('pfEdit'))q('pfEdit').onclick=editProfile;
   if(q('pfFriend'))q('pfFriend').onclick=()=>{if(fs==='none'||fs==='incoming'){setFriend(uid,'ok');toast(fs==='incoming'?'You\'re now friends':'Friend request sent')}else confirmDlg(fs==='friends'?'Remove friend?':'Cancel request?','','Yes').then(y=>y&&setFriend(uid,'no'))};
   if(q('pfFollow'))q('pfFollow').onclick=()=>toggleFollow(uid);
-  if(q('pfJoin'))q('pfJoin').onclick=()=>{const w=whereIs(uid);if(w)startGame(w)};
+  if(q('pfJoin'))q('pfJoin').onclick=()=>{const w=whereIs(uid);if(w)startGame(w,false,{server:whereServer(uid)})};
   if(q('pfBlock'))q('pfBlock').onclick=()=>toggleBlock(uid);
   if(q('pfReport'))q('pfReport').onclick=()=>openReport({kind:'player',uid,username:p.username,content:[p.status,p.bio].filter(Boolean).join(' - ')});
   if(q('pfMod'))q('pfMod').onclick=()=>{MV.tab='players';MV.q=String(p.username);MV.open=uid;show('mod')};
@@ -3119,7 +3378,7 @@ function renderSocial(){
     return `<div class="li"><div class="av-sm" style="cursor:pointer" data-prof="${esc(uid)}">${avatarSvg(p.avatar)}</div><div class="info"><b>@${esc(String(p.username))}</b><small><span class="dot-${pr}"></span>${pr==='off'?esc(lastSeenTxt(uid)):PRES[pr]}${p.status?' · '+esc(filterText(String(p.status).slice(0,60)).text):''}${extra}</small></div><div class="acts" data-u="${esc(uid)}">${acts}</div></div>`};
   const lastPlayed=uid=>{const p=pdoc(uid);if(!p||(p.presence||{}).mode==='invisible')return '';const e=Object.entries(p.records||{}).filter(([,r])=>r&&r.last).sort((a,c)=>c[1].last-a[1].last)[0];if(!e)return '';const w=itemList().find(x=>x.id===e[0]);return w?` · played ${esc(w.title)} ${ago(e[1].last)}`:''};
   if(SOC.tab==='friends'){const sorted=friends.sort((a,c)=>({on:0,busy:1,off:2}[presence(a)]-{on:0,busy:1,off:2}[presence(c)]));
-    b.innerHTML=sorted.length?`<div class="list">${sorted.map(u=>{const w=whereIs(u);return row(u,`${w?`<button class="btn btn-primary" data-join="${esc(w.id)}">Join</button>`:''}<button class="btn btn-secondary" data-prof="${esc(u)}">Profile</button><button class="btn btn-secondary" data-act="unfriend">Remove</button>`,w?` · <span class="live">playing ${esc(w.title)} now</span>`:lastPlayed(u))}).join('')}</div>`:'<div class="empty"><h3>No friends yet</h3>Find players and send them a friend request.</div>'}
+    b.innerHTML=sorted.length?`<div class="list">${sorted.map(u=>{const w=whereIs(u);return row(u,`${w?`<button class="btn btn-primary" data-join="${esc(w.id)}" data-srv="${whereServer(u)}">Join</button>`:''}<button class="btn btn-secondary" data-prof="${esc(u)}">Profile</button><button class="btn btn-secondary" data-act="unfriend">Remove</button>`,w?` · <span class="live">playing ${esc(w.title)} now</span>`:lastPlayed(u))}).join('')}</div>`:'<div class="empty"><h3>No friends yet</h3>Find players and send them a friend request.</div>'}
   else if(SOC.tab==='requests'){b.innerHTML=`<div class="label">Received</div>${inc.length?`<div class="list" style="margin-bottom:20px">${inc.map(u=>row(u,'<button class="btn btn-primary" data-act="accept">Accept</button><button class="btn btn-secondary" data-act="decline">Decline</button>')).join('')}</div>`:'<div class="empty" style="margin-bottom:20px">No requests right now.</div>'}
     <div class="label">Sent</div>${out.length?`<div class="list">${out.map(u=>row(u,'<button class="btn btn-secondary" data-act="cancel">Cancel</button>')).join('')}</div>`:'<div class="empty">No pending requests.</div>'}`}
   else if(SOC.tab==='following'){const l=followingOf(ACC.id);b.innerHTML=l.length?`<div class="list">${l.map(u=>row(u,'<button class="btn btn-secondary" data-act="unfollow">Unfollow</button>')).join('')}</div>`:'<div class="empty">You\'re not following anyone yet.</div>'}
@@ -3130,7 +3389,7 @@ function renderSocial(){
       $('#findRes').innerHTML=res.length?res.map(([pid,p])=>personCard(pid,p)).join(''):'<p style="color:var(--faint)">No players found.</p>';wireProfLinks($('#findRes'))};
     draw();$('#findP').oninput=e=>{SOC.q=e.target.value;draw()};$('#findP').focus()}
   else if(SOC.tab==='groups')renderGroups(b);
-  b.querySelectorAll('[data-join]').forEach(btn=>btn.onclick=()=>{const w=findItem(btn.dataset.join);if(w)startGame(w)});
+  b.querySelectorAll('[data-join]').forEach(btn=>btn.onclick=()=>{const w=findItem(btn.dataset.join);if(w)startGame(w,false,{server:+btn.dataset.srv||0})});
   b.querySelectorAll('[data-act]').forEach(btn=>btn.onclick=async()=>{const u=btn.closest('[data-u]').dataset.u;const a=btn.dataset.act;
     if(a==='accept'){setFriend(u,'ok');toast('You\'re now friends')}else if(a==='decline'||a==='cancel')setFriend(u,'no');
     else if(a==='unfriend'){if(await confirmDlg('Remove friend?',`@${uname(u)} will be removed from your friends.`,'Remove'))setFriend(u,'no')}
