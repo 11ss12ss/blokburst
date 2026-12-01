@@ -412,6 +412,12 @@ body.touch #gameWrap.open~.chat .chat-panel{max-height:45vh}
 .bt-row.done{color:var(--muted);text-decoration:line-through}.bt-row.done i{background:#34c78a;border-color:#34c78a}
 @media(max-width:700px){.build-tip{width:190px;font-size:12px;padding:8px 10px}.build-tip .bt-row small{display:none}}
 
+/* ===== releases ===== */
+.m-ver{color:var(--muted);font-size:13px;margin-top:10px}
+.m-rel{margin-top:8px;border:1px solid var(--border);border-radius:10px;padding:8px 12px;background:var(--surface)}
+.m-rel summary{cursor:pointer;font-weight:600;font-size:14px}
+.rel{padding:8px 0;border-top:1px solid var(--border);margin-top:8px}.rel:first-of-type{margin-top:8px}
+.rel b{margin-right:8px}.rel span{color:var(--faint);font-size:12px}.rel p{margin:4px 0 0;color:var(--muted);font-size:13px}
 /* ===== terrain materials ===== */
 .tmat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin:4px 0 6px}
 .tmat button{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:500 12px Inter,sans-serif;cursor:pointer}
@@ -1672,7 +1678,7 @@ function allWorlds(includeHidden){
     out.push({id:w.id,title:filterText(String(w.title||'Untitled experience').slice(0,40)).text,blocks:w.blocks,scripts:worldScripts(w),script:w.script,
       baseplate:w.baseplate===true,bpColor:w.bpColor,created:+w.created||+String(w.id).slice(1,14)||0,updated:+w.updated||0,desc:filterText(String(w.desc||'').slice(0,500)).text,
       genre:GENRES.includes(w.genre)?w.genre:'Other',tags:(Array.isArray(w.tags)?w.tags:[]).slice(0,5).map(t=>filterText(String(t).slice(0,20)).text),vis,notes:filterText(String(w.notes||'').slice(0,160)).text,
-      env:w.env,set:w.set,thumb:typeof w.thumb==='string'&&w.thumb.startsWith('data:image/jpeg;base64,')&&w.thumb.length<60000?w.thumb:null,shots:(Array.isArray(w.shots)?w.shots:[]).filter(u=>typeof u==='string'&&u.startsWith('data:image/jpeg;base64,')&&u.length<40000).slice(0,3),
+      env:w.env,set:w.set,thumb:typeof w.thumb==='string'&&w.thumb.startsWith('data:image/jpeg;base64,')&&w.thumb.length<60000?w.thumb:null,ver:Math.max(0,Math.floor(+w.ver||0)),releases:(Array.isArray(w.releases)?w.releases:[]).slice(0,10).map(r=>({v:Math.floor(+r.v||0),at:+r.at||0,n:filterText(String(r.n||'').slice(0,160)).text})).filter(r=>r.v>0),shots:(Array.isArray(w.shots)?w.shots:[]).filter(u=>typeof u==='string'&&u.startsWith('data:image/jpeg;base64,')&&u.length<40000).slice(0,3),
       custom:true,owner:pid,creator:String(uname||'player').slice(0,16),mine,community:!mine,blockedCreator:blocked.has(pid)})};
   if(isAcct())state.worlds.forEach(w=>add(w,ACC.id,state.name));
   for(const [pid,p] of Object.entries(ACC.players)){
@@ -1779,7 +1785,10 @@ function renderModal(){
   if(c.custom&&ACC.isAdmin&&c.vis==='public')own.push(`<button class="btn btn-secondary" data-mo="feature">${featured(c.id)?'Unfeature':'Feature'}</button>`);
   $('#mOwner').innerHTML=own.join('');
   $('#mOwner').querySelectorAll('[data-mo]').forEach(b=>b.onclick=()=>modalAction(b.dataset.mo));
-  $('#mNotes').innerHTML=c.custom&&c.updated&&c.notes?`<div class="notes-box"><b>Update ${ago(c.updated)}:</b> ${esc(c.notes)}</div>`:'';
+  {const rel=(c.releases||[]);
+   $('#mNotes').innerHTML=!c.custom?'':(c.ver?`<div class="m-ver">Version ${c.ver} · updated ${ago(c.updated)}</div>`:'')+
+     (rel.length?`<details class="m-rel"${rel[0]&&rel[0].n?' open':''}><summary>Update history</summary>${rel.map(r=>`<div class="rel"><b>v${r.v}</b><span>${new Date(r.at).toLocaleDateString()}</span><p>${r.n?esc(r.n):'<i>No notes</i>'}</p></div>`).join('')}</details>`
+      :c.updated&&c.notes?`<div class="notes-box"><b>Update ${ago(c.updated)}:</b> ${esc(c.notes)}</div>`:'')}
   if(c.mine){const wk=s.week[c.id]||0;$('#mAnalytics').innerHTML=`<div class="label" style="margin-bottom:8px">Your analytics</div><div class="an-grid">${[[s.plays[c.id]||0,'Total visits'],[playerCount(c.id),'Unique players'],[wk,'Players this week'],[s.likes[c.id]||0,'Likes'],[s.dislikes[c.id]||0,'Dislikes'],[s.favs[c.id]||0,'Favorites'],[s.comments[c.id]||0,'Comments']].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>`}
   else $('#mAnalytics').innerHTML='';
   if(goal)renderLeaderboard(c.id);else $('#mLb').innerHTML='';
@@ -2915,6 +2924,10 @@ $('#publishBtn').onclick=async()=>{if(BTUT)BTUT.mark('publish');
     baseplate:B.baseplate,bpColor:B.bpColor,created:prev?(prev.created||Date.now()):Date.now(),updated:Date.now(),
     desc:B.meta.desc.slice(0,500),genre:GENRES.includes(B.meta.genre)?B.meta.genre:'Other',tags:B.meta.tags.slice(0,5),vis:['public','unlisted','private'].includes(B.meta.vis)?B.meta.vis:'public',
     notes:(B.meta.notes||'').slice(0,160),env:{...B.env},set:{...B.set},thumb:B.thumb||undefined,shots:(B.shots||[]).slice(0,3)};
+  w.ver=(prev&&+prev.ver||0)+1;
+  w.releases=[{v:w.ver,at:w.updated,n:w.notes||(prev?'':'First release')},...((prev&&Array.isArray(prev.releases))?prev.releases:[])].slice(0,10);
+  if(prev&&prev.notes===w.notes&&w.notes)w.releases[0].n='';
+  B.meta.notes='';
   const worlds=prev?state.worlds.map(x=>x.id===w.id?w:x):[w,...state.worlds];
   if(JSON.stringify({...accountDoc(),worlds}).length>250000)return toast('Your account is out of space. Remove blocks, a custom thumbnail, or an old experience.');
   state.worlds=worlds;B.editingId=w.id;save();addVersion(prev?'Updated':'Published');saveDraft();updateProjState();renderRows($('#searchBox').value);
@@ -2934,7 +2947,7 @@ function renderPanel(which){
       <label>Genre<select id="sGenre">${GENRES.map(g=>`<option ${m.genre===g?'selected':''}>${g}</option>`).join('')}</select></label>
       <label>Tags (up to 5, comma-separated)<input class="input" id="sTags" maxlength="80" value="${esc(m.tags.join(', '))}"></label>
       <label>Who can see it<select id="sVis"><option value="public" ${m.vis==='public'?'selected':''}>Public: listed for everyone</option><option value="unlisted" ${m.vis==='unlisted'?'selected':''}>Unlisted: only people with the link</option><option value="private" ${m.vis==='private'?'selected':''}>Private: only you</option></select></label>
-      <label>Update notes<input class="input" id="sNotes" maxlength="160" placeholder="What changed in this update?" value="${esc(m.notes)}"></label>
+      <label>Update notes for version ${((B.editingId&&(state.worlds.find(w=>w.id===B.editingId)||{}).ver)||0)+1}<input class="input" id="sNotes" maxlength="160" placeholder="What changed in this update?" value="${esc(m.notes)}"></label>
       <h3>Thumbnail</h3>
       <div class="full" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><img class="thumb-prev" alt="Thumbnail" src="${B.thumb||thumbFor({...buildWorld(),id:'__preview',updated:Date.now()})}">
         <div style="display:flex;flex-direction:column;gap:8px"><button class="btn btn-secondary" id="thumbCap">Use current camera view</button>${B.thumb?'<button class="btn btn-secondary" id="thumbAuto">Use automatic thumbnail</button>':''}<span class="muted" style="color:var(--faint);font-size:12px">Frame your build in the editor, then capture it.</span></div></div>
