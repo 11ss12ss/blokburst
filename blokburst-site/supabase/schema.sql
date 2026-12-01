@@ -61,9 +61,16 @@ end $$;
 -- Is this player muted or banned from chat? (reads mod/state)
 create or replace function public.is_muted(uid text) returns boolean
 language plpgsql stable security definer set search_path = public as $$
-declare s jsonb; m jsonb; nowms bigint := (extract(epoch from now()) * 1000)::bigint;
+declare s jsonb; m jsonb; a jsonb; nowms bigint := (extract(epoch from now()) * 1000)::bigint;
 begin
   select data into s from public.docs where path = 'mod/state';
+  -- AutoMod: paused for strikes, or muted after several reports
+  select data->'am' into a from public.docs where path = 'players/' || uid;
+  if coalesce((a->>'until')::numeric, 0) > nowms then return true; end if;
+  if coalesce(s->'auto'->>'on', 'true') <> 'false' then
+    select data->'muted'->uid into a from public.docs where path = 'mod/auto';
+    if coalesce((a->>'until')::numeric, 0) > nowms then return true; end if;
+  end if;
   if s is null then return false; end if;
   if s->'banned' ? uid then return true; end if;
   m := s->'muted'->uid;
@@ -108,6 +115,20 @@ begin
         raise exception 'You can''t chat right now' using errcode = '42501';
       end if;
     end if;
+    -- AutoMod: refuse new chat messages that break the filter rules.
+    if new.coll = 'chat' then
+      if exists (select 1 from jsonb_array_elements(coalesce(new.data->'msgs','[]'::jsonb)) m
+                 where coalesce((m->>'ts')::bigint, 0) > (case when tg_op = 'UPDATE' then public.newest_msg(old.data) else 0 end)
+                   and public.text_violation(m->>'t') is not null) then
+        raise exception 'AutoMod blocked that message' using errcode = '42501';
+      end if;
+    end if;
+    -- AutoMod: a chat pause can't be shortened by the player.
+    if new.coll = 'players' and tg_op = 'UPDATE'
+       and coalesce((old.data->'am'->>'until')::numeric, 0) > (extract(epoch from now()) * 1000)
+       and coalesce((new.data->'am'->>'until')::numeric, 0) < coalesce((old.data->'am'->>'until')::numeric, 0) then
+      new.data := jsonb_set(new.data, '{am}', old.data->'am');
+    end if;
     -- Chat keeps the latest 25 messages of up to 200 characters.
     if new.coll = 'chat' then
       if jsonb_array_length(coalesce(new.data->'msgs','[]'::jsonb)) > 25 then
@@ -149,6 +170,105 @@ end $$;
 drop trigger if exists docs_before_write on public.docs;
 create trigger docs_before_write before insert or update on public.docs
   for each row execute function public.docs_before_write();
+
+-- ---------- AutoMod ----------
+-- The same word list the game uses. Normal players' messages are already cleaned in the game, so anything
+-- that still breaks these rules came from someone getting around the game, and is refused.
+create or replace function public.bb_norm(t text) returns text language sql immutable as $$
+  select regexp_replace(translate(lower(coalesce(t,'')), '01!|34@5$7+8962(<€', 'oiiieaasstbggzcce'), '[^a-z]', '', 'g');
+$$;
+create or replace function public.bb_collapse(t text) returns text language sql immutable as $$
+  select regexp_replace(t, '(.)\1+', '\1', 'g');
+$$;
+create or replace function public.text_violation(t text) returns text
+language plpgsql stable security definer set search_path = public as $$
+declare w text; n text; c text; extra text[];
+  roots text[] := array['arsehole','ashole','biatch','bitch','blowjob','boner','bulshit','cunt','dickhead','dildo','dumbas','erection','fagot','fck','fuck','fuk','handjob','hentai','jackas','kilyourself','molest','motherf','niga','niger','penis','phuck','porn','pusy','retard','shit','slut','vagina','wanker','whore'];
+  exact text[] := array['arse','ass','bastard','bollocks','boob','boobs','cocaine','cock','cocks','crap','cum','dammit','damn','damnit','dick','dicks','douche','fag','fags','fml','gtfo','hitler','hoe','hoes','horny','jizz','kkk','kys','lmfao','meth','milf','naked','nazi','nazis','nude','nudes','omfg','orgasm','pedo','piss','pissed','prick','rape','raped','rapist','sex','sexting','sexy','simp','stfu','thot','tit','tits','titty','twat','wank','weed','wtf'];
+begin
+  if t ~* '(https?://|www\.)' or t ~* '[a-z0-9_-]+\.(com|net|org|gg|io|xyz|ru|co|me|tv|app|link|ly)([^a-z0-9_#]|$)'
+     or t ~ '[A-Za-z0-9_.+-]+@[A-Za-z0-9_-]+\.[A-Za-z0-9_.]+' or t ~ '([0-9][ ().-]*){7,}'
+     or t ~* '(^|[^a-z0-9_#])(discord|snap|snapchat|insta|instagram|tiktok|whatsapp|telegram)([^a-z0-9_#]|$)' then
+    return 'personal info';
+  end if;
+  select array(select public.bb_norm(x) from jsonb_array_elements_text(coalesce((select data->'words' from public.docs where path = 'mod/state'), '[]'::jsonb)) x)
+    into extra;
+  for w in select regexp_split_to_table(t, '\s+') loop
+    n := public.bb_norm(w);
+    continue when n = '';
+    c := public.bb_collapse(n);
+    if exists (select 1 from unnest(roots) r where position(r in c) > 0) or n = any(exact) or c = any(exact)
+       or exists (select 1 from unnest(extra) e where length(e) >= 2 and (case when length(e) >= 4 then position(e in n) > 0 or position(public.bb_collapse(e) in c) > 0 else n = e or c = public.bb_collapse(e) end)) then
+      return 'language';
+    end if;
+  end loop;
+  return null;
+end $$;
+
+-- Hides experiences and mutes players once enough different players report them. Results go to mod/auto,
+-- which everyone can read and only moderators (and this function) can change.
+create or replace function public.automod_sweep() returns void
+language plpgsql security definer set search_path = public as $$
+declare cfg jsonb; prev jsonb; hidden jsonb; muted jsonb; cleared jsonb; logs jsonb; th int; r record;
+  nowms bigint := (extract(epoch from now()) * 1000)::bigint; changed boolean := false; k text;
+begin
+  select coalesce(data->'auto', '{}'::jsonb) into cfg from public.docs where path = 'mod/state';
+  cfg := coalesce(cfg, '{}'::jsonb);
+  if cfg->>'on' = 'false' then return; end if;
+  th := least(greatest(coalesce((cfg->>'reports')::int, 3), 2), 20);
+  select data into prev from public.docs where path = 'mod/auto';
+  prev := coalesce(prev, '{}'::jsonb);
+  hidden := coalesce(prev->'hidden', '{}'::jsonb); muted := coalesce(prev->'muted', '{}'::jsonb);
+  cleared := coalesce(prev->'cleared', '{}'::jsonb); logs := coalesce(prev->'log', '[]'::jsonb);
+  for k in select key from jsonb_each(muted) where coalesce((value->>'until')::numeric, 0) <= nowms loop
+    muted := muted - k; changed := true;
+  end loop;
+  if coalesce(cfg->>'hide', 'true') <> 'false' then
+    for r in
+      select i->>'worldId' as id, max(i->>'uid') as uid, max(i->>'username') as uname, max(i->>'title') as title, count(distinct d.doc_id) as n
+      from public.docs d, jsonb_array_elements(coalesce(d.data->'items', '[]'::jsonb)) i
+      where d.coll = 'reports' and i->>'kind' = 'world' and coalesce(i->>'worldId', '') <> '' and d.doc_id <> coalesce(i->>'uid', '')
+        and coalesce((i->>'at')::numeric, 0) > nowms - 7 * 86400000
+        and coalesce((i->>'at')::numeric, 0) > coalesce((cleared->>('w:' || (i->>'worldId')))::numeric, 0)
+      group by i->>'worldId' having count(distinct d.doc_id) >= th
+    loop
+      continue when hidden ? r.id;
+      hidden := hidden || jsonb_build_object(r.id, jsonb_build_object('title', left(coalesce(r.title, 'Untitled'), 60), 'uid', r.uid, 'username', coalesce(r.uname, 'player'), 'n', r.n, 'at', nowms));
+      logs := jsonb_build_array(jsonb_build_object('at', nowms, 'target', r.uid, 'text', 'hid “' || left(coalesce(r.title, 'Untitled'), 60) || '” by @' || coalesce(r.uname, 'player') || ' after ' || r.n || ' reports')) || logs;
+      changed := true;
+    end loop;
+  end if;
+  if coalesce(cfg->>'mute', 'true') <> 'false' then
+    for r in
+      select i->>'uid' as id, max(i->>'username') as uname, count(distinct d.doc_id) as n
+      from public.docs d, jsonb_array_elements(coalesce(d.data->'items', '[]'::jsonb)) i
+      where d.coll = 'reports' and i->>'kind' in ('message','player','comment','post') and coalesce(i->>'uid', '') <> '' and d.doc_id <> i->>'uid'
+        and coalesce((i->>'at')::numeric, 0) > nowms - 86400000
+        and coalesce((i->>'at')::numeric, 0) > coalesce((cleared->>('u:' || (i->>'uid')))::numeric, 0)
+      group by i->>'uid' having count(distinct d.doc_id) >= th
+    loop
+      continue when muted ? r.id or exists (select 1 from public.staff s where s.user_id::text = r.id);
+      muted := muted || jsonb_build_object(r.id, jsonb_build_object('username', coalesce(r.uname, 'player'), 'until', nowms + 1800000, 'n', r.n, 'at', nowms));
+      logs := jsonb_build_array(jsonb_build_object('at', nowms, 'target', r.id, 'text', 'muted @' || coalesce(r.uname, 'player') || ' for 30 minutes after ' || r.n || ' reports')) || logs;
+      changed := true;
+    end loop;
+  end if;
+  if not changed then return; end if;
+  logs := coalesce((select jsonb_agg(x) from (select x from jsonb_array_elements(logs) x limit 100) t), '[]'::jsonb);
+  insert into public.docs (path, data) values ('mod/auto', jsonb_build_object('hidden', hidden, 'muted', muted, 'cleared', cleared, 'log', logs))
+  on conflict (path) do update set data = excluded.data;
+end $$;
+revoke execute on function public.automod_sweep() from public, anon, authenticated;
+
+create or replace function public.docs_after_report() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.coll = 'reports' then perform public.automod_sweep(); end if;
+  return null;
+end $$;
+drop trigger if exists docs_after_report on public.docs;
+create trigger docs_after_report after insert or update on public.docs
+  for each row when (new.coll = 'reports') execute function public.docs_after_report();
 
 -- ---------- Who can read and write what ----------
 drop policy if exists "read docs" on public.docs;

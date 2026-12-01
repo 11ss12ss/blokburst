@@ -424,6 +424,8 @@ body.touch #gameWrap.open~.chat .chat-panel{max-height:45vh}
 /* ===== review ===== */
 .rv-head{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--surface);margin-bottom:12px}
 .rv-head .muted{font-size:13px;color:var(--muted);margin-top:4px;max-width:620px}
+.am-set{display:grid;gap:10px}.am-tog{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.am-tog input{margin-top:3px;width:16px;height:16px;accent-color:var(--accent)}.am-tog small{display:block;color:var(--muted);font-size:12.5px}
+.am-row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}.am-row select{width:90px;height:34px}
 .rv-note{flex-basis:100%;font-size:13px;padding:10px 12px;border-radius:10px;border:1px solid rgba(79,124,255,.35);background:rgba(79,124,255,.1);color:#cdd9ff;margin-bottom:6px}
 .rv-note.bad{border-color:rgba(239,90,111,.4);background:rgba(239,90,111,.1);color:#ffc2cb}
 /* ===== test tools ===== */
@@ -1112,7 +1114,7 @@ const DEF_AVATAR={head:'#f5c542',torso:'#4f7cff',arms:'#f5c542',legs:'#2a2d35',h
 const defaultState=()=>({bloks:0,name:'Player'+Math.floor(Math.random()*9000+1000),avatar:{...DEF_AVATAR},owned:[],worlds:[],records:{},
   bio:'',status:'',banner:'#4f7cff',privacy:'public',presence:{seen:0,mode:'online'},votes:{},favs:[],comments:[],follows:{},friends:{},friendAt:{},blocked:[],
   groups:[],joined:[],gposts:[],assets:[],avotes:{},afavs:[],ackWarn:[],appeals:[],tos:null,tut:{},notifSeen:0,nameChanged:0});
-const ACCT_FIELDS=['avatar','bloks','owned','records','worlds','bio','status','banner','privacy','presence','votes','favs','comments','follows','friends','friendAt','blocked','groups','joined','gposts','assets','avotes','afavs','ackWarn','appeals','tos','tut','notifSeen','nameChanged'];
+const ACCT_FIELDS=['avatar','bloks','owned','records','worlds','bio','status','banner','privacy','presence','votes','favs','comments','follows','friends','friendAt','blocked','groups','joined','gposts','assets','avotes','afavs','ackWarn','appeals','tos','tut','notifSeen','nameChanged','am'];
 let state={...defaultState(),...store.get('state',{})};
 const PREFS=Object.assign({theme:'dark',accent:'#4f7cff',text:1,motion:'auto',contrast:false,sens:1,invert:false,fps:false},store.get('prefs',{}));
 const BT=[
@@ -1138,7 +1140,7 @@ store.set('state',state);
 
 /* ================= accounts ================= */
 const ACC={status:'loading',mode:'none',db:null,id:null,existing:null,canWrite:null,isAdmin:false,isOwner:false,players:{},version:0};
-const MOD={muted:{},banned:{},suspended:{},words:[],warnings:{},featured:{},verified:{},staff:{},review:{},approved:{},rejected:{}};
+const MOD={muted:{},banned:{},suspended:{},words:[],warnings:{},featured:{},verified:{},staff:{},review:{},approved:{},rejected:{},auto:{}};
 
 /* ================= chat filter ================= */
 const LEET={'0':'o','1':'i','!':'i','|':'i','3':'e','4':'a','@':'a','5':'s','$':'s','7':'t','+':'t','8':'b','9':'g','6':'g','2':'z','(':'c','<':'c','€':'e'};
@@ -1149,19 +1151,21 @@ const SUB_ROOTS=['fuck','fuk','fck','phuck','shit','bitch','biatch','cunt','nigg
 // words blocked only when they are the whole word
 const EXACT=['ass','arse','fag','fags','sex','sexy','sexting','cock','cocks','dick','dicks','damn','dammit','crap','piss','pissed','hoe','hoes','wtf','stfu','gtfo','tit','tits','titty','cum','jizz','bastard','douche','prick','twat','wank','bollocks','milf','nude','nudes','naked','horny','pedo','rape','raped','rapist','nazi','nazis','hitler','kys','thot','simp','boobs','boob','damnit','fml','omfg','lmfao','orgasm','cocaine','weed','meth','kkk'];
 const SUB_C=SUB_ROOTS.map(w=>collapse(norm(w)));
+// whole words that also count as a strike
+const SEV_EXACT=['kys','rape','raped','rapist','pedo','nazi','nazis','hitler','nude','nudes','naked','horny','cum','jizz','sex','sexting','milf','thot','cock','cocks','dick','dicks','tits','titty','boobs','twat'];
 let CUSTOM=[];
 function setCustomWords(ws){CUSTOM=ws.map(w=>norm(w)).filter(w=>w.length>=2)}
 function badWord(tok){
   const n=norm(tok);if(!n)return false;const c=collapse(n);
-  if(SUB_C.some(r=>c.includes(r)))return true;
-  if(EXACT.includes(n)||EXACT.includes(c))return true;
-  if(CUSTOM.some(w=>w.length>=4?n.includes(w)||c.includes(collapse(w)):n===w||c===collapse(w)))return true;
-  return false;
+  if(SUB_C.some(r=>c.includes(r)))return 2;
+  if(CUSTOM.some(w=>w.length>=4?n.includes(w)||c.includes(collapse(w)):n===w||c===collapse(w)))return 2;
+  if(EXACT.includes(n)||EXACT.includes(c))return SEV_EXACT.includes(n)||SEV_EXACT.includes(c)?2:1;
+  return 0;
 }
 const mask=s=>'#'.repeat(s.length);
 function filterText(text){
-  let t=String(text),flagged=false;const whole=collapse(norm(t));
-  const sub=(re)=>{t=t.replace(re,m=>{flagged=true;return mask(m)})};
+  let t=String(text),flagged=false,info=false,severe=false;const whole=collapse(norm(t));
+  const sub=(re)=>{t=t.replace(re,m=>{flagged=true;info=true;return mask(m)})};
   sub(/\b(?:https?:\/\/|www\.)\S+/gi);                                            // links
   sub(/\b[\w-]+\.(?:com|net|org|gg|io|xyz|ru|co|me|tv|app|link|ly)\b\S*/gi);
   sub(/[\w.+-]+@[\w-]+\.[\w.]+/g);                                               // emails
@@ -1170,14 +1174,64 @@ function filterText(text){
   const parts=t.split(/(\s+)/);const idx=[];parts.forEach((p,i)=>{if(p&&!/^\s+$/.test(p))idx.push(i)});
   // spaced-out letters: "f u c k"
   for(let a=0;a<idx.length;){let b=a;while(b<idx.length&&norm(parts[idx[b]]).length===1)b++;
-    if(b-a>=3){const joined=idx.slice(a,b).map(i=>parts[i]).join('');if(badWord(joined)){idx.slice(a,b).forEach(i=>parts[i]=mask(parts[i]));flagged=true}}a=Math.max(b,a+1)}
-  idx.forEach(i=>{if(!/^#+$/.test(parts[i])&&badWord(parts[i])){parts[i]=mask(parts[i]);flagged=true}});
+    if(b-a>=3){const joined=idx.slice(a,b).map(i=>parts[i]).join('');const bw=badWord(joined);if(bw){idx.slice(a,b).forEach(i=>parts[i]=mask(parts[i]));flagged=true;if(bw>1)severe=true}}a=Math.max(b,a+1)}
+  idx.forEach(i=>{if(/^#+$/.test(parts[i]))return;const bw=badWord(parts[i]);if(bw){parts[i]=mask(parts[i]);flagged=true;if(bw>1)severe=true}});
   t=parts.join('');
   const blocked=['kilyourself','kilurself','gokilyourself'].some(p=>whole.includes(p));
-  if(blocked){flagged=true;t=mask(t)}
-  return {text:t,flagged,blocked};
+  if(blocked){flagged=true;severe=true;t=mask(t)}
+  return {text:t,flagged,blocked,info,severe};
 }
 const isAcct=()=>ACC.mode==='account';
+/* ---------- AutoMod ----------
+   Strikes: blocked language, personal info and spam each add a strike. Too many strikes in 10 minutes pauses chat,
+   comments and posts (5 min, then 15 min, 1 hour, 24 hours). Reports from several different players automatically
+   hide an experience or mute a player until a moderator checks. */
+const AM_DEF={on:true,strikes:3,reports:3,hide:true,mute:true};
+const AM_STEPS=[5,15,60,1440];
+const AUTO={hidden:{},muted:{},cleared:{},log:[]};
+const amCfg=()=>({...AM_DEF,...(MOD.auto&&typeof MOD.auto==='object'?MOD.auto:{})});
+const amMins=m=>m<60?m+' minutes':(m/60)+(m===60?' hour':' hours');
+function amUntil(uid){uid=uid||ACC.id;const own=uid===ACC.id?(state.am||{}):((ACC.players[uid]||{}).am||{});const m=(AUTO.muted||{})[uid];
+  return Math.max(+own.until||0,m&&amCfg().on?+m.until||0:0)}
+let amWake=null;
+function amSchedule(){clearTimeout(amWake);const u=isAcct()?amUntil():0;const d=u-Date.now();if(d>0&&d<864e5*2)amWake=setTimeout(()=>{renderChat();toast('You can chat again')},d+400)}
+function amStrike(why){
+  if(!isAcct()||!amCfg().on)return;const now=Date.now();const a={s:[],n:0,until:0,...(state.am&&typeof state.am==='object'?state.am:{})};
+  if((+a.nAt||0)<now-864e5)a.n=0;
+  a.s=(Array.isArray(a.s)?a.s:[]).filter(t=>t>now-10*60e3).concat(now).slice(-10);
+  const lim=clamp(+amCfg().strikes||3,2,10);
+  if(a.s.length>=lim){const mins=AM_STEPS[Math.min(+a.n||0,AM_STEPS.length-1)];a.until=now+mins*60e3;a.n=(+a.n||0)+1;a.nAt=now;a.s=[];a.why=why;
+    state.am=a;save();renderChat();amSchedule();
+    dialog({title:'Chat paused',text:`AutoMod paused your chat, comments and posts for ${amMins(mins)} because of repeated rule breaks (${why.toLowerCase()}). Please read the Community Rules. Moderators can see this.`,ok:'Okay',cancel:''});return}
+  state.am=a;save();toast(`${why}. Warning ${a.s.length} of ${lim}.`)}
+// Returns true when the text must not be posted.
+function amGate(f){
+  const u=isAcct()?amUntil():0;if(u>Date.now()){toast('AutoMod paused your chat until '+hm(u));return true}
+  if(f.blocked){amStrike('That isn\'t allowed');return true}
+  if(f.info){amStrike('Sharing personal info, links or other apps isn\'t allowed');return true}
+  if(f.severe)amStrike('Watch your language');
+  return false}
+// Works out which experiences and players should be hidden or muted from player reports.
+function amCompute(reports,prev,cfg,now){
+  const hidden={...(prev.hidden||{})},muted={...(prev.muted||{})},cleared={...(prev.cleared||{})},log=[];let changed=false;
+  for(const k of Object.keys(muted))if(!(+muted[k].until>now)){delete muted[k];changed=true}
+  for(const k of Object.keys(cleared))if(+cleared[k]<now-14*864e5){delete cleared[k];changed=true}
+  const th=clamp(+cfg.reports||3,2,20),g={},u={};
+  for(const r of reports){const at=+r.at||0,who=r.reporter||r.by;if(!who||!r.uid||who===r.uid)continue;
+    if(r.kind==='world'&&r.worldId&&at>now-7*864e5&&at>(+cleared['w:'+r.worldId]||0))(g[r.worldId]=g[r.worldId]||{set:new Set(),r}).set.add(who);
+    if(['message','player','comment','post'].includes(r.kind)&&at>now-864e5&&at>(+cleared['u:'+r.uid]||0))(u[r.uid]=u[r.uid]||{set:new Set(),r}).set.add(who)}
+  if(cfg.hide!==false)for(const [id,x] of Object.entries(g))if(x.set.size>=th&&!hidden[id]){
+    hidden[id]={title:String(x.r.title||'Untitled').slice(0,60),uid:x.r.uid,username:String(x.r.username||'player'),n:x.set.size,at:now};
+    log.push({at:now,text:`hid “${hidden[id].title}” by @${hidden[id].username} after ${x.set.size} reports`,target:x.r.uid})}
+  if(cfg.mute!==false)for(const [uid,x] of Object.entries(u))if(x.set.size>=th&&!muted[uid]&&!(MOD.staff||{})[uid]){
+    muted[uid]={username:String(x.r.username||'player'),until:now+30*60e3,n:x.set.size,at:now};
+    log.push({at:now,text:`muted @${muted[uid].username} for 30 minutes after ${x.set.size} reports`,target:uid})}
+  return {doc:{hidden,muted,cleared,log:[...log,...(prev.log||[])].slice(0,100)},changed:changed||log.length>0}}
+let amSweepT=null,amSweeping=false;
+// The website runs this on the server. Here, any moderator who is online runs it.
+function amSweep(){if(window.BB_SITE||!ACC.isAdmin||!MOD.loaded||!amCfg().on)return;clearTimeout(amSweepT);amSweepT=setTimeout(async()=>{
+  if(amSweeping)return;amSweeping=true;try{const r=amCompute(MV.reports,AUTO,amCfg(),Date.now());if(r.changed)await ACC.db.doc('mod/auto').set(r.doc)}catch(e){}amSweeping=false},1500)}
+setInterval(()=>{if(isAcct()&&ACC.isAdmin)amSweep()},60e3);
 const TAB_ID=Math.random().toString(36).slice(2,10);
 let writing=false,dirty=false,writeTimer=null;
 function save(){ACC.version++;if(isAcct()){dirty=true;clearTimeout(writeTimer);writeTimer=setTimeout(flush,700)}else store.set('state',state)}
@@ -1939,7 +1993,7 @@ function allWorlds(includeHidden){
   const out=[];const blocked=new Set(state.blocked||[]);
   const add=(w,pid,uname)=>{if(!w||typeof w.id!=='string')return;const mine=isAcct()&&pid===ACC.id;const vis=['unlisted','private'].includes(w.vis)?w.vis:'public';
     const rv=vis==='public'?reviewState(w,pid):null;
-    if(!mine&&!includeHidden&&(vis!=='public'||rv))return;if(!mine&&vis==='private')return;
+    if(!mine&&!includeHidden&&(vis!=='public'||rv||(amCfg().on&&AUTO.hidden[w.id])))return;if(!mine&&vis==='private')return;
     out.push({id:w.id,title:filterText(String(w.title||'Untitled experience').slice(0,40)).text,blocks:w.blocks,scripts:worldScripts(w),script:w.script,
       baseplate:w.baseplate===true,bpColor:w.bpColor,created:+w.created||+String(w.id).slice(1,14)||0,updated:+w.updated||0,desc:filterText(String(w.desc||'').slice(0,500)).text,
       genre:GENRES.includes(w.genre)?w.genre:'Other',tags:(Array.isArray(w.tags)?w.tags:[]).slice(0,5).map(t=>filterText(String(t).slice(0,20)).text),vis,notes:filterText(String(w.notes||'').slice(0,160)).text,
@@ -2051,6 +2105,7 @@ function renderModal(){
   if(c.community)own.push('<button class="btn btn-secondary" data-mo="report">Report</button>');
   if(c.community&&ACC.isAdmin)own.push('<button class="btn btn-secondary" data-mo="remove">Remove (moderator)</button>');
   if(c.custom&&ACC.isAdmin&&c.vis==='public')own.push(`<button class="btn btn-secondary" data-mo="feature">${featured(c.id)?'Unfeature':'Feature'}</button>`);
+  if(c.custom&&(c.mine||ACC.isAdmin)&&amCfg().on&&AUTO.hidden[c.id])own.unshift(`<div class="rv-note bad"><b>Hidden by AutoMod.</b> ${c.mine?'Several players reported this experience, so it\'s hidden from Discover until a moderator checks it. You don\'t need to do anything.':'Hidden after '+(+AUTO.hidden[c.id].n||0)+' reports. Restore or remove it from Moderation, AutoMod.'}</div>`);
   if(c.mine&&c.review){const rj=(MOD.rejected||{})[c.id];own.unshift(c.review==='rejected'?`<div class="rv-note bad"><b>Changes requested:</b> ${esc(rj&&rj.why||'See the Community Rules.')} Publish an update to send it back for review.</div>`:'<div class="rv-note"><b>In review.</b> Only you can see this game until a moderator approves it.</div>')}
   $('#mOwner').innerHTML=own.join('');
   $('#mOwner').querySelectorAll('[data-mo]').forEach(b=>b.onclick=()=>modalAction(b.dataset.mo));
@@ -2095,8 +2150,8 @@ function renderComments(){const c=current;const el=$('#mComments');if(!c||!c.cus
       <div class="body"><button class="cr" data-prof="${esc(m.uid)}" style="font-weight:600">@${esc(m.username)}</button><small>${ago(m.ts)}</small><div>${esc(filterText(m.t).text)}</div></div>
       <div class="acts">${m.uid===ACC.id||ACC.isAdmin?'<button data-cdel="1">Delete</button>':''}${m.uid!==ACC.id?'<button data-crep="1">Report</button>':''}</div></div>`).join('')||'<p style="color:var(--faint);font-size:13px">No comments yet.</p>'}`;
   const f=$('#cForm');if(f)f.onsubmit=e=>{e.preventDefault();const raw=$('#cIn').value.trim();if(!raw)return;
-    if(Date.now()-(CMT_LAST||0)<4000)return toast('Slow down a little');const fl=filterText(raw.slice(0,200));if(fl.blocked)return toast('That comment isn\'t allowed');
-    CMT_LAST=Date.now();state.comments=[{id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),w:c.id,t:fl.text,ts:Date.now()},...(state.comments||[])].slice(0,120);save();ACC.version++;renderComments();if(fl.flagged)toast('Some words were filtered')};
+    if(Date.now()-(CMT_LAST||0)<4000)return toast('Slow down a little');const fl=filterText(raw.slice(0,200));if(amGate(fl))return;
+    CMT_LAST=Date.now();state.comments=[{id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),w:c.id,t:fl.text,ts:Date.now()},...(state.comments||[])].slice(0,120);save();ACC.version++;renderComments();if(fl.flagged&&!fl.severe)toast('Some words were filtered')};
   el.querySelectorAll('[data-cdel]').forEach(b=>b.onclick=async()=>{const row=b.closest('[data-cid]');const uid=row.dataset.uid,cid=row.dataset.cid;
     if(uid===ACC.id){state.comments=state.comments.filter(x=>x.id!==cid);save();ACC.version++;renderComments()}else{await removeComment(uid,cid);renderComments()}});
   el.querySelectorAll('[data-crep]').forEach(b=>b.onclick=()=>{const row=b.closest('[data-cid]');const m=list.find(x=>x.id===row.dataset.cid&&x.uid===row.dataset.uid);if(m)openReport({kind:'comment',uid:m.uid,username:m.username,commentId:m.id,worldId:c.id,title:c.title,content:m.t})});
@@ -3787,7 +3842,7 @@ function renderGroups(b){
         if(v&&v.t.trim()&&v.when){if(filterText(v.t).flagged)return toast('That text isn\'t allowed');updGroup(g.id,x=>({...x,events:[...(x.events||[]),{id:Date.now().toString(36),t:v.t.trim().slice(0,60),when:new Date(v.when).getTime()}].slice(-10)}))}}});
     b.querySelectorAll('[data-ev]').forEach(x=>x.onclick=()=>updGroup(g.id,y=>({...y,events:(y.events||[]).filter(e=>e.id!==x.dataset.ev)})));
     const af=$('#annForm');if(af)af.onsubmit=e=>{e.preventDefault();const t=$('#annIn').value.trim();if(!t)return;if(filterText(t).flagged)return toast('That text isn\'t allowed');updGroup(g.id,x=>({...x,ann:t.slice(0,300),annTs:Date.now()}));toast('Announcement posted')};
-    const gp=$('#gpForm');if(gp)gp.onsubmit=e=>{e.preventDefault();const raw=$('#gpIn').value.trim();if(!raw)return;if(MOD.banned[ACC.id])return toast('You can\'t post right now');const f=filterText(raw.slice(0,200));if(f.blocked)return toast('That post isn\'t allowed');
+    const gp=$('#gpForm');if(gp)gp.onsubmit=e=>{e.preventDefault();const raw=$('#gpIn').value.trim();if(!raw)return;if(MOD.banned[ACC.id])return toast('You can\'t post right now');const f=filterText(raw.slice(0,200));if(amGate(f))return;
       state.gposts=[{id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),g:g.id,t:f.text,ts:Date.now()},...(state.gposts||[])].slice(0,150);save();ACC.version++;renderSocial()};
     b.querySelectorAll('[data-pa]').forEach(x=>x.onclick=async()=>{const row=x.closest('[data-pid]');const pid=row.dataset.pid,pu=row.dataset.pu;const a=x.dataset.pa;
       if(a==='del'){state.gposts=state.gposts.filter(y=>y.id!==pid);save();ACC.version++;renderSocial()}
@@ -3944,9 +3999,12 @@ function chatStart(){
     if(!CHAT.mine)CHAT.mine=m[ACC.id]?{...m[ACC.id],msgs:[...(m[ACC.id].msgs||[])]}:{username:state.name,msgs:[]};
     renderChat();modRefresh();
   },()=>{}));
+  CHAT.unsubs.push(ACC.db.doc('mod/auto').onSnapshot(s=>{const d=s.exists?s.data():{};
+    for(const k of ['hidden','muted','cleared'])AUTO[k]=d[k]&&typeof d[k]==='object'?d[k]:{};AUTO.log=Array.isArray(d.log)?d.log:[];
+    amSchedule();renderChat();modRefresh();ACC.version++;if(currentView==='discover'&&!G&&!typing())renderRows($('#searchBox').value)},()=>{}));
   CHAT.unsubs.push(ACC.db.doc('mod/state').onSnapshot(s=>{
     const d=s.exists?s.data():{};
-    for(const k of ['muted','banned','suspended','warnings','featured','verified','staff','review','approved','rejected'])MOD[k]=d[k]&&typeof d[k]==='object'?d[k]:{};
+    for(const k of ['muted','banned','suspended','warnings','featured','verified','staff','review','approved','rejected','auto'])MOD[k]=d[k]&&typeof d[k]==='object'?d[k]:{};
     MOD.words=Array.isArray(d.words)?d.words.map(String):[];MOD.loaded=true;
     setCustomWords(MOD.words);checkSuspended();checkWarnings();renderChat();modRefresh();ACC.version++;
     if(ACC.isAdmin&&!MOD.staff[ACC.id]&&!MOD.staffWriting){MOD.staffWriting=true;writeModState({staff:{...MOD.staff,[ACC.id]:{username:state.name,at:Date.now()}}}).catch(()=>{})}
@@ -3955,7 +4013,7 @@ function chatStart(){
   if(ACC.isAdmin){
     CHAT.unsubs.push(ACC.db.collection('reports').onSnapshot(s=>{
       const out=[];s.docs.forEach(d=>{if(!d.exists)return;(d.data().items||[]).forEach((it,i)=>{if(it&&typeof it==='object')out.push({...it,kind:it.kind||'message',rid:it.rid||('legacy'+i+(it.msgId||'')),reporter:d.id})})});
-      MV.reports=out.sort((a,b)=>(+b.at||0)-(+a.at||0));modRefresh();
+      MV.reports=out.sort((a,b)=>(+b.at||0)-(+a.at||0));modRefresh();amSweep();
     },()=>{}));
     CHAT.unsubs.push(ACC.db.doc('mod/log').onSnapshot(s=>{MV.log=s.exists&&Array.isArray(s.data().entries)?s.data().entries:[];modRefresh()},()=>{}));
     CHAT.unsubs.push(ACC.db.doc('mod/cases').onSnapshot(s=>{MV.cases=s.exists&&s.data().cases&&typeof s.data().cases==='object'?s.data().cases:{};modRefresh()},()=>{}));
@@ -3994,6 +4052,7 @@ function renderChat(){
 function chatStatus(){
   if(MOD.banned[ACC.id])return 'You have been banned from chat';
   const mu=MOD.muted[ACC.id];if(mu&&mu.until>Date.now())return `You're muted until ${hm(mu.until)}`;
+  const au=amUntil();if(au>Date.now())return `Chat paused by AutoMod until ${hm(au)}`;
   return '';
 }
 function writeMine(){const d={username:state.name,msgs:CHAT.mine.msgs.slice(-MAXMSG)};CHAT.q=CHAT.q.then(()=>ACC.db.doc('chat/'+ACC.id).set(d)).catch(e=>toast(e&&e.code==='invalid_argument'?'You don\'t have permission to chat here':'Message failed to send'));renderChat()}
@@ -4001,15 +4060,15 @@ $('#chatForm').onsubmit=e=>{
   e.preventDefault();const inp=$('#chatInput');const raw=inp.value.trim();if(!raw||!CHAT.mine)return;
   const st=chatStatus();if(st)return toast(st);
   if(Date.now()-CHAT.last<1500)return toast('Slow down a little');
-  if(raw.toLowerCase()===CHAT.lastText&&Date.now()-CHAT.last<15000)return toast('Please don\'t repeat the same message');
-  const recent=CHAT.mine.msgs.filter(m=>m.ts>Date.now()-30000).length;if(recent>=8)return toast('You\'re sending messages too fast. Wait a moment.');
-  if(/(.)\1{9,}/.test(raw)||(raw.length>20&&raw===raw.toUpperCase()&&/[A-Z]{15,}/.test(raw)))return toast('That looks like spam');
+  if(raw.toLowerCase()===CHAT.lastText&&Date.now()-CHAT.last<15000)return amStrike('Please don\'t repeat the same message');
+  const recent=CHAT.mine.msgs.filter(m=>m.ts>Date.now()-30000).length;if(recent>=8)return amStrike('You\'re sending messages too fast');
+  if(/(.)\1{9,}/.test(raw)||(raw.length>20&&raw===raw.toUpperCase()&&/[A-Z]{15,}/.test(raw)))return amStrike('That looks like spam');
   const f=filterText(raw.slice(0,200));
-  if(f.blocked)return toast('That message isn\'t allowed');
+  if(amGate(f))return;
   CHAT.last=Date.now();CHAT.lastText=raw.toLowerCase();
   CHAT.mine.msgs.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:f.text,ts:Date.now()});
   inp.value='';writeMine();
-  if(f.flagged)toast('Some words were filtered');
+  if(f.flagged&&!f.severe)toast('Some words were filtered');
 };
 function toggleChat(open){CHAT.open=open??!CHAT.open;$('#chat').classList.toggle('open',CHAT.open);if(CHAT.open){CHAT.seen=Date.now();renderChat();setTimeout(()=>$('#chatInput').focus(),30)}else renderChat()}
 $('#chatToggle').onclick=()=>toggleChat();
@@ -4049,7 +4108,7 @@ $('#rpSend').onclick=async()=>{
 /* ================= moderation ================= */
 const MV={tab:'reports',filter:'open',q:'',reports:[],log:[],cases:{},notes:{},open:null,content:'worlds'};
 const ago=ts=>{const s=(Date.now()-ts)/1000;if(s<0)return 'soon';return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':s<86400*30?Math.floor(s/86400)+'d ago':new Date(ts).toLocaleDateString()};
-function modStateDoc(){return {muted:MOD.muted,banned:MOD.banned,suspended:MOD.suspended,words:MOD.words,warnings:MOD.warnings,featured:MOD.featured,verified:MOD.verified,staff:MOD.staff,review:MOD.review,approved:MOD.approved,rejected:MOD.rejected}}
+function modStateDoc(){return {muted:MOD.muted,banned:MOD.banned,suspended:MOD.suspended,words:MOD.words,warnings:MOD.warnings,featured:MOD.featured,verified:MOD.verified,staff:MOD.staff,review:MOD.review,approved:MOD.approved,rejected:MOD.rejected,auto:MOD.auto||{}}}
 const writeModState=patch=>ACC.db.doc('mod/state').set({...modStateDoc(),...patch});
 async function addLog(text,target){if(!ACC.isAdmin)return;const entries=[{by:state.name,text:String(text).slice(0,240),target:target||'',at:Date.now()},...MV.log].slice(0,300);try{await ACC.db.doc('mod/log').set({entries})}catch(e){}}
 function reasonDlg(title,text,required=true){return dialog({title,text,ok:'Confirm',danger:true,body:`<textarea name="r" maxlength="200" style="width:100%;min-height:70px;padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit" placeholder="Reason${required?' (required, the player will see it)':' (optional)'}"></textarea>`}).then(v=>{if(!v)return null;const r=v.r.trim();if(required&&!r){toast('Please give a reason');return null}return r})}
@@ -4153,6 +4212,7 @@ function statusPills(uid){const p=[];const mu=MOD.muted[uid];const su=MOD.suspen
   if(su&&(!su.until||su.until>Date.now()))p.push(`<span class="pill red">Suspended${su.until?' until '+new Date(su.until).toLocaleDateString():''}</span>`);
   if(MOD.banned[uid])p.push('<span class="pill red">Chat banned</span>');
   if(mu&&mu.until>Date.now())p.push(`<span class="pill amber">Muted until ${hm(mu.until)}</span>`);
+  if(amUntil(uid)>Date.now()&&!(mu&&mu.until>Date.now()))p.push(`<span class="pill amber">AutoMod pause until ${hm(amUntil(uid))}</span>`);
   if((MOD.warnings[uid]||[]).length)p.push(`<span class="pill amber">${MOD.warnings[uid].length} warning${MOD.warnings[uid].length>1?'s':''}</span>`);
   if(MOD.staff[uid])p.push('<span class="pill blue">Staff</span>');if(MOD.verified[uid])p.push('<span class="pill blue">Verified</span>');
   return p.join('')}
@@ -4187,7 +4247,7 @@ function renderModView(){
   const online=players.filter(([u])=>presence(u)!=='off').length;
   $('#modStats').innerHTML=[[reports.length,'Open reports',reports.length>0],[appeals.length,'Appeals',appeals.length>0],[players.length,'Players'],[online,'Online now'],[worlds.length,'Experiences'],[msgs24,'Chat messages today'],[sanctions,'Active sanctions']]
     .map(([v,l,al])=>`<div class="mstat${al?' alert':''}"><b>${v}</b><small>${l}</small></div>`).join('');
-  const tabs=[['reports',`Reports${reports.length?' ('+reports.length+')':''}`],['appeals',`Appeals${appeals.length?' ('+appeals.length+')':''}`],['players','Players'],['content','Content'],['chat','Chat log'],['feedback',`Feedback${feedback.length?' ('+feedback.length+')':''}`],['words','Filter'],['review',`Review${worlds.filter(w=>w.review==='pending').length?' ('+worlds.filter(w=>w.review==='pending').length+')':''}`],['staff','Staff & log'],['test','Test accounts']];
+  const tabs=[['reports',`Reports${reports.length?' ('+reports.length+')':''}`],['appeals',`Appeals${appeals.length?' ('+appeals.length+')':''}`],['players','Players'],['content','Content'],['chat','Chat log'],['feedback',`Feedback${feedback.length?' ('+feedback.length+')':''}`],['words','Filter'],['auto',`AutoMod${Object.keys(AUTO.hidden).length+Object.values(AUTO.muted).filter(m=>+m.until>now).length?' ('+(Object.keys(AUTO.hidden).length+Object.values(AUTO.muted).filter(m=>+m.until>now).length)+')':''}`],['review',`Review${worlds.filter(w=>w.review==='pending').length?' ('+worlds.filter(w=>w.review==='pending').length+')':''}`],['staff','Staff & log'],['test','Test accounts']];
   $('#modTabs').innerHTML=tabs.map(([k,l])=>`<button class="${MV.tab===k?'active':''}" data-mt="${k}">${l}</button>`).join('');
   $('#modTabs').querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{MV.tab=b.dataset.mt;renderModView()});
   const v=$('#modView');
@@ -4283,6 +4343,34 @@ function renderModView(){
         try{await writeModState({rejected:{...MOD.rejected,[w.id]:{at:Date.now(),by:state.name,why:String(why).slice(0,200),ver:w.ver||1}}});await addLog(`requested changes to “${w.title}” by @${w.creator}`,w.owner);toast('Sent back with your note')}catch(e){toast('Only moderators can do that')}}
       renderModView()});
   }else if(MV.tab==='test'){renderTestTab(v)
+  }else if(MV.tab==='auto'){
+    const cfg=amCfg();const hid=Object.entries(AUTO.hidden);const mut=Object.entries(AUTO.muted).filter(([,m])=>+m.until>now);
+    const paused=players.filter(([u,p])=>p.am&&+p.am.until>now);
+    const opt=(n,sel)=>`<option value="${n}" ${+sel===n?'selected':''}>${n}</option>`;
+    v.innerHTML=`<div class="mod-card"><div class="label">Settings</div>
+      <div class="am-set"><label class="am-tog"><input type="checkbox" id="amOn" ${cfg.on?'checked':''}> <span><b>AutoMod is ${cfg.on?'on':'off'}</b><small>Filters chat, comments and posts and acts on reports by itself, day and night.</small></span></label>
+      <label class="am-tog"><input type="checkbox" id="amHide" ${cfg.hide!==false?'checked':''}> <span><b>Hide reported experiences</b><small>Pulled from Discover until you check them.</small></span></label>
+      <label class="am-tog"><input type="checkbox" id="amMute" ${cfg.mute!==false?'checked':''}> <span><b>Mute reported players</b><small>For 30 minutes. Moderators are never muted.</small></span></label>
+      <div class="am-row"><span>Strikes before chat is paused</span><select class="input" id="amStrikes">${[2,3,4,5,6].map(n=>opt(n,cfg.strikes)).join('')}</select></div>
+      <div class="am-row"><span>Different players reporting before AutoMod acts</span><select class="input" id="amReports">${[2,3,4,5,7,10].map(n=>opt(n,cfg.reports)).join('')}</select></div></div>
+      <p style="color:var(--faint);font-size:13px;margin-top:10px">Strikes come from blocked language, sharing personal info or links, and spam. Pauses get longer each time: ${AM_STEPS.map(amMins).join(', ')}.</p></div>
+      <div class="label" style="margin-top:18px">Hidden experiences (${hid.length})</div><div class="ptable">${hid.map(([id,h])=>`<div class="prow" data-wid="${esc(id)}" data-uid="${esc(h.uid)}"><div class="info"><b>“${esc(h.title)}”</b> by @${esc(h.username)}<small>${+h.n||0} reports · hidden ${ago(+h.at||now)}</small></div><div class="row"><button class="mod-btn" data-am="openw">Open</button><button class="mod-btn" data-am="restore">Restore</button><button class="mod-btn red" data-am="rmworld">Remove</button></div></div>`).join('')||'<div class="prow" style="color:var(--muted)">Nothing hidden right now.</div>'}</div>
+      <div class="label" style="margin-top:18px">Muted after reports (${mut.length})</div><div class="ptable">${mut.map(([uid,m])=>`<div class="prow" data-uid="${esc(uid)}" data-un="${esc(m.username)}"><div class="info"><b>@${esc(m.username)}</b><small>${+m.n||0} reports · muted until ${hm(+m.until)}</small></div><div class="row"><button class="mod-btn" data-am="profile">Profile</button><button class="mod-btn" data-am="lift">Lift mute</button></div></div>`).join('')||'<div class="prow" style="color:var(--muted)">Nobody right now.</div>'}</div>
+      <div class="label" style="margin-top:18px">Paused for strikes (${paused.length})</div><div class="ptable">${paused.map(([uid,p])=>`<div class="prow" data-uid="${esc(uid)}"><div class="info"><b>@${esc(String(p.username))}</b><small>${esc(String(p.am.why||'Repeated rule breaks'))} · until ${hm(+p.am.until)} · pause number ${+p.am.n||1} today</small></div><div class="row"><button class="mod-btn" data-am="profile">Profile</button></div></div>`).join('')||'<div class="prow" style="color:var(--muted)">Nobody right now.</div>'}</div>
+      <div class="label" style="margin-top:18px">AutoMod activity</div><div class="ptable">${AUTO.log.slice(0,50).map(e=>`<div class="modlog-row"><b>AutoMod</b> ${esc(String(e.text))} · ${ago(+e.at||now)}</div>`).join('')||'<div class="modlog-row">No automatic actions yet.</div>'}</div>`;
+    const saveCfg=async()=>{const auto={on:$('#amOn').checked,hide:$('#amHide').checked,mute:$('#amMute').checked,strikes:+$('#amStrikes').value,reports:+$('#amReports').value};
+      try{await writeModState({auto});MOD.auto=auto;await addLog(`changed AutoMod settings (${auto.on?'on':'off'}, ${auto.strikes} strikes, ${auto.reports} reports)`);toast('AutoMod settings saved');renderModView();amSweep()}catch(e){toast('Only moderators can do that')}};
+    ['amOn','amHide','amMute','amStrikes','amReports'].forEach(id=>$('#'+id).onchange=saveCfg);
+    const writeAuto=patch=>ACC.db.doc('mod/auto').set({hidden:AUTO.hidden,muted:AUTO.muted,cleared:AUTO.cleared,log:AUTO.log,...patch});
+    v.querySelectorAll('[data-am]').forEach(b=>b.onclick=async()=>{const row=b.closest('.prow');const a=b.dataset.am;const uid=row.dataset.uid;
+      try{if(a==='profile')openProfile(uid);
+      else if(a==='openw'){const w=allWorlds(true).find(x=>x.id===row.dataset.wid);w?openModal(w.id):toast('That experience has been removed')}
+      else if(a==='restore'){const id=row.dataset.wid;const h=AUTO.hidden[id];const hidden={...AUTO.hidden};delete hidden[id];
+        await writeAuto({hidden,cleared:{...AUTO.cleared,['w:'+id]:Date.now()}});await addLog(`restored “${h.title}” after an AutoMod hide`,h.uid);toast('Experience restored')}
+      else if(a==='rmworld'){const id=row.dataset.wid;const h=AUTO.hidden[id];const why=await reasonDlg('Remove experience',`“${h.title}” by @${h.username} will be removed for everyone.`,false);
+        if(why!=null&&await removeWorld(h.uid,id,h.title,why)){const hidden={...AUTO.hidden};delete hidden[id];await writeAuto({hidden,cleared:{...AUTO.cleared,['w:'+id]:Date.now()}})}}
+      else if(a==='lift'){const m=AUTO.muted[uid];const muted={...AUTO.muted};delete muted[uid];
+        await writeAuto({muted,cleared:{...AUTO.cleared,['u:'+uid]:Date.now()}});await addLog(`lifted an AutoMod mute on @${m.username}`,uid);toast('Mute lifted')}}catch(e){toast('Couldn\'t do that. Try again.')}});
   }else if(MV.tab==='words'){
     v.innerHTML=`<div class="mod-card"><div class="label">Extra blocked words</div><p style="color:var(--muted);font-size:13px;margin-bottom:10px">Comma-separated. They're hidden in chat, comments, usernames, profiles and experience names, on top of the built-in filter (swearing, slurs, links, emails, phone numbers and other apps). Spam is also blocked: rapid messages, repeats and long runs of the same letter or capitals.</p>
       <textarea id="modWords" style="width:100%;min-height:110px;padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;resize:vertical;outline:none">${esc(MOD.words.join(', '))}</textarea>
