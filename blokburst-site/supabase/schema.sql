@@ -196,17 +196,17 @@ $$;
 grant execute on function public.leave_project(text) to authenticated;
 
 -- ---------- Two-factor sign-in ----------
--- Players who turned on two-factor sign-in must have used their code (aal2) to change anything.
+-- Players who turned on two-factor sign-in must have used their code (aal2) to read or change anything.
+-- The check runs as a trusted function because players aren't allowed to read the authenticator list directly.
+create or replace function public.aal_ok() returns boolean
+language sql stable security definer set search_path = public, auth as $$
+  select coalesce(auth.jwt()->>'aal', 'aal1') = 'aal2'
+      or not exists (select 1 from auth.mfa_factors where user_id = auth.uid() and status = 'verified');
+$$;
+grant execute on function public.aal_ok() to authenticated;
 drop policy if exists "two factor when enabled" on public.docs;
 create policy "two factor when enabled" on public.docs as restrictive for all to authenticated
-  using (
-    array[auth.jwt()->>'aal'] <@ (
-      select case when count(id) > 0 then array['aal2'] else array['aal1','aal2'] end
-      from auth.mfa_factors where user_id = auth.uid() and status = 'verified'))
-  with check (
-    array[auth.jwt()->>'aal'] <@ (
-      select case when count(id) > 0 then array['aal2'] else array['aal1','aal2'] end
-      from auth.mfa_factors where user_id = auth.uid() and status = 'verified'));
+  using (public.aal_ok()) with check (public.aal_ok());
 
 grant select, insert, update, delete on public.docs to authenticated;
 grant select, insert, update, delete on public.staff to authenticated;

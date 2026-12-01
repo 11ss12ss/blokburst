@@ -2020,7 +2020,7 @@ $('#heroPlay').onclick=()=>$('#sortTabs').scrollIntoView({behavior:PREFS.motion=
 
 /* ---- experience popup ---- */
 let current=null;
-const ARTIFACT_URL='https://claude.ai/artifact/ARY4BeTcvRvm7shhb3FgJ3';
+const SITE_URL=(/^https?:$/.test(location.protocol)&&!/claude|anthropic|localhost|127\.0\.0\.1/.test(location.host))?location.origin+'/':'https://blokburst-site.vercel.app/';
 function openModal(id){
   const c=findItem(id);if(!c)return toast('That experience isn\'t available');current=c;renderModal();$('#modal').classList.add('open');
   if(c.custom)setHash('w-'+c.id.replace(/[^\w-]/g,''));setTimeout(()=>$('#mPlay').focus(),30);
@@ -2117,7 +2117,7 @@ $('#mPlay').onclick=()=>{const c=current;closeModal();startGame(c)};
 $('#mLike').onclick=()=>vote(1);$('#mDislike').onclick=()=>vote(-1);
 function vote(v){if(!isAcct()||!current)return;state.votes=state.votes||{};if(state.votes[current.id]===v)delete state.votes[current.id];else state.votes[current.id]=v;save();ACC.version++;renderModal()}
 $('#mFav').onclick=()=>{if(!isAcct()||!current)return;const id=current.id;state.favs=state.favs||[];state.favs=state.favs.includes(id)?state.favs.filter(x=>x!==id):[id,...state.favs].slice(0,200);save();ACC.version++;renderModal()};
-$('#mShare').onclick=async()=>{const url=ARTIFACT_URL+'#w-'+current.id.replace(/[^\w-]/g,'');
+$('#mShare').onclick=async()=>{const url=SITE_URL+'#w-'+current.id.replace(/[^\w-]/g,'');
   try{await navigator.clipboard.writeText(url);toast('Link copied')}catch(e){dialog({title:'Share this experience',text:'Copy this link:',body:`<input class="input" readonly value="${esc(url)}" onclick="this.select()">`,ok:'Done',cancel:''})}};
 /* ================= hero scene ================= */
 const HERO={};
