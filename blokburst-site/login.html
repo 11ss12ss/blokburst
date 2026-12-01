@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Log in · Blokburst</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0b0d12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Blokburst">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<script src="/js/app.js" defer></script>
 <meta name="description" content="Blokburst is a free place to build games out of blocks and play what other players make.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -30,6 +39,7 @@
           <div class="field"><label class="label" for="email">Email</label><input class="input" id="email" type="email" autocomplete="email" required></div>
           <div class="field"><label class="label" for="password">Password</label><div class="pw"><input class="input" id="password" type="password" autocomplete="current-password" required><button type="button" aria-label="Show password" aria-pressed="false">Show</button></div></div>
           <div class="linkrow"><a href="#" id="forgotLink">Forgot password?</a></div>
+          <div class="hp-field" aria-hidden="true"><label>Leave this field empty<input type="text" id="hp_site" name="website" tabindex="-1" autocomplete="off"></label></div>
           <button class="btn btn-primary" id="loginBtn">Log in</button>
         </form>
         <div id="googleWrap" hidden><div class="or">or</div><button class="btn btn-ghost" id="googleBtn" type="button">Continue with Google</button></div>
@@ -69,6 +79,8 @@ if(!A.setupNotice()){
   const p=new URLSearchParams(location.search);if(p.get('reset')==='1')A.show($('#msg'),'Your password was changed. Log in with your new password.','ok');
   if(p.get('confirmed')==='1')A.show($('#msg'),'Your email is confirmed. Log in to start playing.','ok');
   $('#loginForm').onsubmit=async e=>{e.preventDefault();const m=$('#msg');A.hide(m);
+    if($('#hp_site')&&$('#hp_site').value){try{A.sb.rpc('log_security_event',{p_kind:'honeypot',p_detail:'login'})}catch(_){}
+      return A.show(m,'Something went wrong. Please reload the page and try again.')}
     const email=$('#email').value.trim(),password=$('#password').value;
     if(!email||!password)return A.show(m,'Enter your email and password.');
     const b=$('#loginBtn');A.busy(b,true,'Logging in');

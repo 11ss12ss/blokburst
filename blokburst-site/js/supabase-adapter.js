@@ -20,9 +20,9 @@
     session = data.session;
     sb.auth.onAuthStateChange((ev, s) => {
       session = s;
-      if (ev === 'SIGNED_OUT') location.replace('/login');
+      if (ev === 'SIGNED_OUT') location.replace('/welcome');
     });
-    if (!session) { location.replace('/login?next=' + encodeURIComponent(location.pathname + location.hash)); return null }
+    if (!session) { location.replace(location.hash || location.pathname !== '/' ? '/login?next=' + encodeURIComponent(location.pathname + location.hash) : '/welcome'); return null }
     // Two-factor sign-in: a password-only session is not enough when the player turned it on.
     try { const { data: lv } = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); if (lv && lv.nextLevel === 'aal2' && lv.currentLevel !== 'aal2') { location.replace('/login?mfa=1&next=' + encodeURIComponent(location.pathname + location.hash)); return null } } catch (e) { }
     return session;
@@ -35,8 +35,25 @@
   window.BB_SITE = {
     get email() { return session && session.user && session.user.email || '' },
     get ageOk() { return !!(meta().age_ok || ageLocal) },
-    async signOut() { try { await sb.auth.signOut() } catch (e) {} location.replace('/login') },
+    async signOut() { try { await sb.auth.signOut() } catch (e) {} location.replace('/welcome') },
     async leaveProject(path) { const { error } = await sb.rpc('leave_project', { p: path }); if (error) throw error; return true },
+    // Party voice: a private channel. The database only lets current members of that party join it.
+    voice(topic, h) {
+      let ch = null, closed = false;
+      (async () => {
+        await ready; if (!session || closed) return;
+        try { if (sb.realtime && sb.realtime.setAuth) await sb.realtime.setAuth(session.access_token) } catch (e) { }
+        if (closed) return;
+        ch = sb.channel('voice:' + topic, { config: { private: true, presence: { key: uid() }, broadcast: { self: false, ack: false } } });
+        ch.on('broadcast', { event: 'sig' }, ({ payload }) => { if (payload && payload.to === uid() && h.onSig) h.onSig(payload) });
+        ch.on('presence', { event: 'sync' }, () => { if (h.onPeers) h.onPeers(Object.keys(ch.presenceState())) });
+        ch.subscribe(async (st, err) => { if (h.onStatus) h.onStatus(st, err); if (st === 'SUBSCRIBED') { try { await ch.track({ at: Date.now() }) } catch (e) { } } });
+      })();
+      return {
+        send(p) { if (ch && !closed) ch.send({ type: 'broadcast', event: 'sig', payload: { ...p, from: uid() } }) },
+        close() { closed = true; if (ch) { const c = ch; ch = null; try { c.untrack() } catch (e) { } sb.removeChannel(c) } }
+      };
+    },
     async mfaStatus() { try { const { data } = await sb.auth.mfa.listFactors(); const f = (data && data.totp || []).find(x => x.status === 'verified'); return f ? { on: true, id: f.id } : { on: false } } catch (e) { return { on: false, error: true } } },
     async mfaEnroll() {
       try { const { data: old } = await sb.auth.mfa.listFactors(); for (const f of (old && old.all || [])) if (f.status !== 'verified') await sb.auth.mfa.unenroll({ factorId: f.id }) } catch (e) { }

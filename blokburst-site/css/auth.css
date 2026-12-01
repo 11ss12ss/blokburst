@@ -46,3 +46,5 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:sp .7s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 @media (max-width:860px){.page{grid-template-columns:1fr}.art{display:none}.side{padding:28px 18px;align-items:flex-start}.mobile-brand{display:flex!important;margin-bottom:28px}}
 .mobile-brand{display:none}
+
+.hp-field{position:absolute!important;left:-9999px!important;top:auto;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}

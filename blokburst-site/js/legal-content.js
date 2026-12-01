@@ -1,5 +1,9 @@
 /* Generated from the game by tools/build_site.py */
-const MIN_AGE=13,LEGAL_DATE='November 29, 2026';
+const MIN_AGE=13,LEGAL_DATE='December 1, 2026';
+const LEGAL_CONTACT=(window.BB_CONFIG&&window.BB_CONFIG.LEGAL_CONTACT)||'';
+const LEGAL_PLACE=(window.BB_CONFIG&&window.BB_CONFIG.LEGAL_PLACE)||'[your country or state]';
+const LEGAL_MAIL=LEGAL_CONTACT?('<a href="mailto:'+LEGAL_CONTACT+'">'+LEGAL_CONTACT+'</a>'):'';
+const LEGAL_REACH=LEGAL_CONTACT?('email '+LEGAL_MAIL+', or use <b>Report a concern</b> under Safety'):'use <b>Report a concern</b> under Safety';
 window.LEGAL={
 terms:{t:'Terms of Service',h:`
 <p class="lg-date">Effective ${LEGAL_DATE}</p>
@@ -17,7 +21,7 @@ terms:{t:'Terms of Service',h:`
 <h4>6. Things you must not do</h4>
 <p>Don't break the law, harm others, upload anything illegal, try to access accounts or data that aren't yours, interfere with Blokburst or other players' games, use bugs or automated tools to gain an advantage, or get around a suspension or ban with another account.</p>
 <h4>7. Reporting and copyright</h4>
-<p>Use Report in Blokburst for content or players that break the rules. To report illegal content, a safety concern, a copyright complaint or a privacy request, use <b>Report a concern</b> under Safety. We review every report and may remove content while we look into it.</p>
+<p>Use Report in Blokburst for content or players that break the rules. To report illegal content, a safety concern, a copyright complaint or a privacy request, use <b>Report a concern</b> under Safety. We review every report and may remove content while we look into it. Copyright owners should also read section 12.</p>
 <h4>8. Early access</h4>
 <p>Blokburst is an early-stage project. Features may change, break or be removed, and saved data may occasionally be lost. Blokburst is provided "as is", without warranties of any kind, to the fullest extent the law allows.</p>
 <h4>9. Limits on our responsibility</h4>
@@ -25,22 +29,33 @@ terms:{t:'Terms of Service',h:`
 <h4>10. Ending your use</h4>
 <p>You can delete your account at any time in Settings. We may suspend or end access for anyone who breaks these Terms.</p>
 <h4>11. Changes</h4>
-<p>If we change these Terms in an important way, we'll ask you to accept the new version before you keep playing.</p>`},
+<p>If we change these Terms in an important way, we'll ask you to accept the new version before you keep playing.</p>
+<h4>12. Copyright and the DMCA</h4>
+<p>We respect copyright and expect you to as well. If you believe something on Blokburst copies your work without permission, send us a notice that includes: your contact details; a description of the work; where the material is on Blokburst (a link or username); a statement that you believe in good faith the use isn't authorised; a statement, under penalty of perjury, that the information is accurate and you are the owner or allowed to act for them; and your name as a signature. To send a notice, ${LEGAL_REACH}. We remove or disable material that infringes, and we may remove the accounts of people who do it repeatedly. If your content was removed and you believe that was a mistake, you can send a counter-notice the same way.</p>
+<h4>13. Governing law and disputes</h4>
+<p>These Terms are governed by the laws of ${LEGAL_PLACE}, without regard to its conflict-of-law rules, and you and we agree to the courts there for any dispute, except where your local consumer-protection law gives you the right to use your own courts. If you have a problem, please contact us first so we can try to sort it out before any formal step.</p>
+<h4>14. These Terms</h4>
+<p>These Terms and the Privacy Policy are the whole agreement between you and us about Blokburst. If any part is found unenforceable, the rest still applies. If we don't enforce a part of these Terms right away, that isn't giving up our right to do so later.</p>`},
 privacy:{t:'Privacy Policy',h:`
 <p class="lg-date">Effective ${LEGAL_DATE}</p>
-<p>This policy explains what Blokburst collects, why, who can see it and the choices you have. Blokburst has no ads, doesn't sell your data and doesn't use tracking or analytics tools.</p>
+<p>This policy explains what Blokburst collects, why, who can see it and the choices you have. Blokburst has no ads, doesn't sell or share your data for advertising, and doesn't use tracking or analytics tools.</p>
 <h4>What we collect</h4>
 <ul>
 <li><b>Account:</b> your email address and password (stored securely by our sign-in provider, never readable by us), or your Google account email if you sign in with Google, plus your username and when you joined. We use your email only for signing in, account recovery and important account notices. We don't collect your real name, phone number or location.</li>
 <li><b>Age check:</b> when you sign up we ask for your birth month and year only to check you are ${MIN_AGE} or older. We don't store your birth date. We store only that you passed the check and when you accepted these policies. If you don't pass, your browser remembers that so the check can't be retried.</li>
 <li><b>What you make and do:</b> your avatar, Bloks, experiences, models, groups, posts, comments, likes, favorites, friends, follows, blocked players, profile text, game records and settings.</li>
 <li><b>Chat:</b> your 25 most recent chat messages. Chat is public to other players and is checked by an automatic filter.</li>
+<li><b>Parties:</b> which friends you invited to a party or joined, and which game the party leader is playing, so the party can join together. Other players can see this.</li>
+<li><b>Voice chat (website only):</b> voice goes directly between the devices of the friends in your party and is never recorded or stored by us. Voice is off until you choose to join it. Because it connects devices directly, party members could see each other's internet (IP) address. Moderators can't listen to voice chat, so use Report and Mute if someone breaks the rules.</li>
+<li><b>Private messages (website only):</b> messages you send to friends, up to the last 100 per conversation. Only you and that friend can read them. They pass through the same automatic filter, and moderators can read a conversation only when a message in it is reported or to keep someone safe.</li>
 <li><b>Online status:</b> whether you are online and when you were last seen, unless you choose Invisible. While you play with others, your position and avatar are shared live with players in the same experience.</li>
 <li><b>Safety records:</b> reports and appeals you send, reports about you, and moderation actions such as warnings and suspensions with their reasons.</li>
 <li><b>On your device:</b> display and control settings are stored in your browser.</li>
 </ul>
 <h4>Why we use it</h4>
 <p>Only to run Blokburst: saving your progress, showing your creations to other players, multiplayer, chat, keeping players safe and enforcing the rules.</p>
+<h4>Legal bases (for players in the EU, UK and similar regions)</h4>
+<p>We handle your data to give you the service you asked for (to perform our agreement with you), to keep Blokburst safe and prevent abuse and to meet our legal duties (our legitimate interests and legal obligations), and, for the age check, on the basis of the step you take to confirm your age. Where we rely on legitimate interests, you can object using the contact below.</p>
 <h4>Who can see it</h4>
 <p>Other players can see your username, avatar, public creations, comments, chat and online status. Your bio, groups and favorites follow your privacy setting. Moderators can see reports, moderation records and chat to keep Blokburst safe. Blokburst uses Supabase to store game data and handle sign-in, and Vercel to host the website. They process data for us under their own privacy policies. Fonts and code libraries load from public content networks (Google Fonts, cdnjs and jsDelivr), which receive your IP address as part of any normal web request.</p>
 <h4>How long we keep it</h4>
@@ -50,12 +65,19 @@ privacy:{t:'Privacy Policy',h:`
 <li>Download your data: Settings, then Download my data.</li>
 <li>Delete your account and everything you made: Settings, then Delete account.</li>
 <li>Change what others see: Settings, then Privacy.</li>
-<li>Anything else, including questions or a request to correct data: Safety, then Report a concern, then Privacy or data request.</li>
+<li>Correct, restrict or object to how we use your data, or ask a question: Safety, then Report a concern, then Privacy or data request, or ${LEGAL_REACH}.</li>
 </ul>
+<p>Depending on where you live, you may have the right to access, correct, delete, export, restrict or object to the use of your personal data, and to not be treated differently for using those rights. We do not sell your personal information or share it for cross-context behavioural advertising. If you are in the EU or UK and think we've handled your data wrongly, you can also complain to your local data protection authority.</p>
 <h4>Children</h4>
 <p>Blokburst is not for children under ${MIN_AGE}, and we don't knowingly collect their information. If we learn that an account belongs to a child under ${MIN_AGE}, we delete it. Parents who believe their child has an account can contact us through Report a concern.</p>
+<h4>Where your data is handled</h4>
+<p>Our hosting and sign-in providers may store and process data on servers in the United States and other countries. By using Blokburst you understand your data may be handled in a country with different data-protection laws from your own. Our providers use standard safeguards to protect it.</p>
+<h4>Cookies and local storage</h4>
+<p>Blokburst doesn't use advertising or tracking cookies. We store a small amount of data in your own browser only to run the service: that you passed the age check, your sign-in session so you stay logged in, and your display and control settings. Clearing your browser's storage for Blokburst signs you out and resets these. On the website, our sign-in provider also sets its own essential cookies to keep you logged in.</p>
+<h4>Contact</h4>
+<p>For anything about your privacy or this policy, ${LEGAL_REACH}.</p>
 <h4>Security</h4>
-<p>We limit who can change data with access rules, but no online service is perfectly secure. Never share personal information in chat or on your profile.</p>
+<p>We limit who can change data with access rules, run honeypots and filters to block bots and abuse, and support two-step sign-in, but no online service is perfectly secure. Never share personal information in chat or on your profile.</p>
 <h4>Changes</h4>
 <p>If we change this policy in an important way, we'll ask you to accept it again before you keep playing.</p>`},
 rules:{t:'Community Rules',h:`

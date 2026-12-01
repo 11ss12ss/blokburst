@@ -423,6 +423,34 @@ body.touch #gameWrap.open~.chat .chat-panel{max-height:45vh}
 /* ===== review ===== */
 .rv-head{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--surface);margin-bottom:12px}
 .rv-head .muted{font-size:13px;color:var(--muted);margin-top:4px;max-width:620px}
+.pdock{position:fixed;left:16px;bottom:16px;z-index:270;width:350px;max-width:calc(100vw - 32px)}
+.pd-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 16px 40px -12px rgba(0,0,0,.6);overflow:hidden}
+.pd-head{display:flex;align-items:center;gap:8px;width:100%;padding:10px 14px;border:0;background:none;color:var(--text);font:inherit;cursor:pointer;text-align:left}.pd-head small{color:var(--muted)}.pd-head .chev{margin-left:auto;color:var(--faint);font-size:12px}
+.pd-dot{width:8px;height:8px;border-radius:50%;background:var(--faint)}.pd-dot.on{background:var(--ok);box-shadow:0 0 0 3px rgba(52,199,138,.2)}
+.pd-body{border-top:1px solid var(--border);padding:6px 0 0;max-height:min(420px,60vh);overflow-y:auto}
+.pd-row,.pd-inv{display:flex;align-items:center;gap:10px;padding:7px 14px}.pd-row .info,.pd-inv .info{flex:1;min-width:0}.pd-row small,.pd-inv small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pd-row b,.pd-inv b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pd-row.pend{opacity:.7}.pd-row .av-sm{cursor:pointer;transition:box-shadow .12s}
+.pd-row .av-sm.talk{box-shadow:0 0 0 2px var(--ok)}.pd-row .acts{display:flex;gap:2px}
+.pd-ic{border:0;background:none;color:var(--faint);font:inherit;font-size:11.5px;padding:4px 5px;border-radius:6px;cursor:pointer}.pd-ic:hover{color:var(--text);background:var(--surface2)}
+.pd-inv{flex-wrap:wrap}.pd-inv .btn{height:30px;padding:0 12px;font-size:13px}
+.pd-follow{margin:4px 14px 6px;padding:8px 10px;border-radius:9px;background:rgba(79,124,255,.12);border:1px solid rgba(79,124,255,.35);font-size:13px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pd-follow .link-btn{margin:0 0 0 auto}
+.pd-note{margin:4px 14px;font-size:12.5px;color:var(--muted)}
+.pd-foot{padding:8px 14px 12px;display:grid;gap:8px;border-top:1px solid var(--border);margin-top:6px}.pd-foot select{height:34px}.pd-btns{display:flex;gap:6px;flex-wrap:wrap}.pd-btns .btn{height:32px;padding:0 10px;font-size:13px;flex:1;white-space:nowrap}
+.pd-card.min{width:auto;display:inline-block}.pd-card.min .pd-head{padding:8px 12px}
+.vc-rules{margin:4px 0 0;padding-left:18px;display:grid;gap:6px;color:var(--muted);font-size:14px}
+@media (max-width:760px){.pdock{left:8px;bottom:76px;width:calc(100vw - 16px)}}
+@media (pointer:coarse){#gameWrap.open~.pdock{top:56px;bottom:auto}}
+.dm-wrap{display:grid;grid-template-columns:280px 1fr;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);height:min(620px,calc(100vh - 230px));min-height:380px;overflow:hidden}
+.dm-list{border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column}.dm-new{padding:10px;border-bottom:1px solid var(--border)}.dm-new select{height:36px}
+.dm-item{display:flex;gap:10px;align-items:center;padding:10px 12px;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);text-align:left;cursor:pointer;font:inherit}.dm-item:hover{background:var(--surface2)}.dm-item.on{background:var(--surface2);box-shadow:inset 3px 0 var(--accent)}
+.dm-item .info{flex:1;min-width:0}.dm-item small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dm-item .meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.dm-item .meta small{color:var(--faint);font-size:11.5px}
+.dm-dot{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}.dm-none{padding:16px;color:var(--faint);font-size:13px}
+.dm-thread{display:flex;flex-direction:column;min-width:0;min-height:0}.dm-head{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border)}.dm-head .info{flex:1}.dm-head small{display:block;color:var(--muted);font-size:12.5px}.dm-back{display:none!important;font-size:18px;margin:0!important}
+.dm-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:4px}.dm-time{align-self:center;color:var(--faint);font-size:11.5px;margin:10px 0 4px}
+.dm-msg{display:flex;align-items:center;gap:6px;max-width:78%;width:fit-content;flex-shrink:0}.dm-msg.me{align-self:flex-end;flex-direction:row-reverse}.dm-msg .bub{padding:8px 12px;border-radius:14px;background:var(--surface2);border:1px solid var(--border);line-height:1.4;word-break:break-word;white-space:pre-wrap;min-width:0}
+.dm-msg.me .bub{background:var(--accent);border-color:var(--accent);color:#fff}.dm-rep{opacity:0;border:0;background:none;color:var(--faint);font:inherit;font-size:11.5px;cursor:pointer}.dm-msg:hover .dm-rep,.dm-rep:focus{opacity:1}
+.dm-empty{margin:auto;color:var(--faint);font-size:14px;text-align:center;padding:20px}.dm-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--border)}.dm-form .btn{height:40px}.dm-off{padding:14px;border-top:1px solid var(--border);color:var(--muted);font-size:13.5px;text-align:center}
+@media (max-width:760px){.dm-wrap{grid-template-columns:1fr}.dm-wrap.has-open .dm-list{display:none}.dm-wrap:not(.has-open) .dm-thread{display:none}.dm-back{display:inline-flex!important}.dm-list{border-right:0}}
 .am-set{display:grid;gap:10px}.am-tog{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.am-tog input{margin-top:3px;width:16px;height:16px;accent-color:var(--accent)}.am-tog small{display:block;color:var(--muted);font-size:12.5px}
 .am-row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}.am-row select{width:90px;height:34px}
 .rv-note{flex-basis:100%;font-size:13px;padding:10px 12px;border-radius:10px;border:1px solid rgba(79,124,255,.35);background:rgba(79,124,255,.1);color:#cdd9ff;margin-bottom:6px}
@@ -1110,7 +1138,7 @@ const DEF_AVATAR={head:'#f5c542',torso:'#4f7cff',arms:'#f5c542',legs:'#2a2d35',h
 const defaultState=()=>({bloks:0,name:'Player'+Math.floor(Math.random()*9000+1000),avatar:{...DEF_AVATAR},owned:[],worlds:[],records:{},
   bio:'',status:'',banner:'#4f7cff',privacy:'public',presence:{seen:0,mode:'online'},votes:{},favs:[],comments:[],follows:{},friends:{},friendAt:{},blocked:[],
   groups:[],joined:[],gposts:[],assets:[],avotes:{},afavs:[],ackWarn:[],appeals:[],tos:null,tut:{},notifSeen:0,nameChanged:0});
-const ACCT_FIELDS=['avatar','bloks','owned','records','worlds','bio','status','banner','privacy','presence','votes','favs','comments','follows','friends','friendAt','blocked','groups','joined','gposts','assets','avotes','afavs','ackWarn','appeals','tos','tut','notifSeen','nameChanged','am'];
+const ACCT_FIELDS=['avatar','bloks','owned','records','worlds','bio','status','banner','privacy','presence','votes','favs','comments','follows','friends','friendAt','blocked','groups','joined','gposts','assets','avotes','afavs','ackWarn','appeals','tos','tut','notifSeen','nameChanged','am','party','partyOf'];
 let state={...defaultState(),...store.get('state',{})};
 const PREFS=Object.assign({theme:'dark',accent:'#4f7cff',text:1,motion:'auto',contrast:false,sens:1,invert:false,fps:false},store.get('prefs',{}));
 const BT=[
@@ -1215,7 +1243,7 @@ function amCompute(reports,prev,cfg,now){
   const th=clamp(+cfg.reports||3,2,20),g={},u={};
   for(const r of reports){const at=+r.at||0,who=r.reporter||r.by;if(!who||!r.uid||who===r.uid)continue;
     if(r.kind==='world'&&r.worldId&&at>now-7*864e5&&at>(+cleared['w:'+r.worldId]||0))(g[r.worldId]=g[r.worldId]||{set:new Set(),r}).set.add(who);
-    if(['message','player','comment','post'].includes(r.kind)&&at>now-864e5&&at>(+cleared['u:'+r.uid]||0))(u[r.uid]=u[r.uid]||{set:new Set(),r}).set.add(who)}
+    if(['message','player','comment','post','dm','voice'].includes(r.kind)&&at>now-864e5&&at>(+cleared['u:'+r.uid]||0))(u[r.uid]=u[r.uid]||{set:new Set(),r}).set.add(who)}
   if(cfg.hide!==false)for(const [id,x] of Object.entries(g))if(x.set.size>=th&&!hidden[id]){
     hidden[id]={title:String(x.r.title||'Untitled').slice(0,60),uid:x.r.uid,username:String(x.r.username||'player'),n:x.set.size,at:now};
     log.push({at:now,text:`hid “${hidden[id].title}” by @${hidden[id].username} after ${x.set.size} reports`,target:x.r.uid})}
@@ -1556,7 +1584,11 @@ $('#dockToggle').onclick=()=>{const d=$('#stDock');const c=d.classList.toggle('c
 function replayTutorial(){state.tut={};save();if(BTUT)BTUT.stop();show('discover');startTour()}
 
 /* ================= legal, age check, concerns ================= */
-const TOS_V=1,LEGAL_DATE='November 29, 2026',MIN_AGE=13,AGE_KEY='blokburst_age_block';
+const TOS_V=1,LEGAL_DATE='December 1, 2026',MIN_AGE=13,AGE_KEY='blokburst_age_block';
+const LEGAL_CONTACT=(typeof window!=='undefined'&&window.BB_CONFIG&&window.BB_CONFIG.LEGAL_CONTACT)||'';
+const LEGAL_MAIL=LEGAL_CONTACT?('<a href="mailto:'+LEGAL_CONTACT+'">'+LEGAL_CONTACT+'</a>'):'';
+const LEGAL_REACH=LEGAL_CONTACT?('email '+LEGAL_MAIL+', or use <b>Report a concern</b> under Safety'):'use <b>Report a concern</b> under Safety';
+const LEGAL_PLACE=(typeof window!=='undefined'&&window.BB_CONFIG&&window.BB_CONFIG.LEGAL_PLACE)||'[your country or state]';
 const LEGAL={
 terms:{t:'Terms of Service',h:`
 <p class="lg-date">Effective ${LEGAL_DATE}</p>
@@ -1574,7 +1606,7 @@ terms:{t:'Terms of Service',h:`
 <h4>6. Things you must not do</h4>
 <p>Don't break the law, harm others, upload anything illegal, try to access accounts or data that aren't yours, interfere with Blokburst or other players' games, use bugs or automated tools to gain an advantage, or get around a suspension or ban with another account.</p>
 <h4>7. Reporting and copyright</h4>
-<p>Use Report in Blokburst for content or players that break the rules. To report illegal content, a safety concern, a copyright complaint or a privacy request, use <b>Report a concern</b> under Safety. We review every report and may remove content while we look into it.</p>
+<p>Use Report in Blokburst for content or players that break the rules. To report illegal content, a safety concern, a copyright complaint or a privacy request, use <b>Report a concern</b> under Safety. We review every report and may remove content while we look into it. Copyright owners should also read section 12.</p>
 <h4>8. Early access</h4>
 <p>Blokburst is an early-stage project. Features may change, break or be removed, and saved data may occasionally be lost. Blokburst is provided "as is", without warranties of any kind, to the fullest extent the law allows.</p>
 <h4>9. Limits on our responsibility</h4>
@@ -1582,22 +1614,33 @@ terms:{t:'Terms of Service',h:`
 <h4>10. Ending your use</h4>
 <p>You can delete your account at any time in Settings. We may suspend or end access for anyone who breaks these Terms.</p>
 <h4>11. Changes</h4>
-<p>If we change these Terms in an important way, we'll ask you to accept the new version before you keep playing.</p>`},
+<p>If we change these Terms in an important way, we'll ask you to accept the new version before you keep playing.</p>
+<h4>12. Copyright and the DMCA</h4>
+<p>We respect copyright and expect you to as well. If you believe something on Blokburst copies your work without permission, send us a notice that includes: your contact details; a description of the work; where the material is on Blokburst (a link or username); a statement that you believe in good faith the use isn't authorised; a statement, under penalty of perjury, that the information is accurate and you are the owner or allowed to act for them; and your name as a signature. To send a notice, ${LEGAL_REACH}. We remove or disable material that infringes, and we may remove the accounts of people who do it repeatedly. If your content was removed and you believe that was a mistake, you can send a counter-notice the same way.</p>
+<h4>13. Governing law and disputes</h4>
+<p>These Terms are governed by the laws of ${LEGAL_PLACE}, without regard to its conflict-of-law rules, and you and we agree to the courts there for any dispute, except where your local consumer-protection law gives you the right to use your own courts. If you have a problem, please contact us first so we can try to sort it out before any formal step.</p>
+<h4>14. These Terms</h4>
+<p>These Terms and the Privacy Policy are the whole agreement between you and us about Blokburst. If any part is found unenforceable, the rest still applies. If we don't enforce a part of these Terms right away, that isn't giving up our right to do so later.</p>`},
 privacy:{t:'Privacy Policy',h:`
 <p class="lg-date">Effective ${LEGAL_DATE}</p>
-<p>This policy explains what Blokburst collects, why, who can see it and the choices you have. Blokburst has no ads, doesn't sell your data and doesn't use tracking or analytics tools.</p>
+<p>This policy explains what Blokburst collects, why, who can see it and the choices you have. Blokburst has no ads, doesn't sell or share your data for advertising, and doesn't use tracking or analytics tools.</p>
 <h4>What we collect</h4>
 <ul>
 <li><b>Account:</b> your username, an internal account ID from the sign-in you used to open Blokburst, and when you joined. We don't collect your real name, email address, phone number or location.</li>
 <li><b>Age check:</b> when you sign up we ask for your birth month and year only to check you are ${MIN_AGE} or older. We don't store your birth date. We store only that you passed the check and when you accepted these policies. If you don't pass, your browser remembers that so the check can't be retried.</li>
 <li><b>What you make and do:</b> your avatar, Bloks, experiences, models, groups, posts, comments, likes, favorites, friends, follows, blocked players, profile text, game records and settings.</li>
 <li><b>Chat:</b> your 25 most recent chat messages. Chat is public to other players and is checked by an automatic filter.</li>
+<li><b>Parties:</b> which friends you invited to a party or joined, and which game the party leader is playing, so the party can join together. Other players can see this.</li>
+<li><b>Voice chat (website only):</b> voice goes directly between the devices of the friends in your party and is never recorded or stored by us. Voice is off until you choose to join it. Because it connects devices directly, party members could see each other's internet (IP) address. Moderators can't listen to voice chat, so use Report and Mute if someone breaks the rules.</li>
+<li><b>Private messages (website only):</b> messages you send to friends, up to the last 100 per conversation. Only you and that friend can read them. They pass through the same automatic filter, and moderators can read a conversation only when a message in it is reported or to keep someone safe.</li>
 <li><b>Online status:</b> whether you are online and when you were last seen, unless you choose Invisible. While you play with others, your position and avatar are shared live with players in the same experience.</li>
 <li><b>Safety records:</b> reports and appeals you send, reports about you, and moderation actions such as warnings and suspensions with their reasons.</li>
 <li><b>On your device:</b> display and control settings are stored in your browser.</li>
 </ul>
 <h4>Why we use it</h4>
 <p>Only to run Blokburst: saving your progress, showing your creations to other players, multiplayer, chat, keeping players safe and enforcing the rules.</p>
+<h4>Legal bases (for players in the EU, UK and similar regions)</h4>
+<p>We handle your data to give you the service you asked for (to perform our agreement with you), to keep Blokburst safe and prevent abuse and to meet our legal duties (our legitimate interests and legal obligations), and, for the age check, on the basis of the step you take to confirm your age. Where we rely on legitimate interests, you can object using the contact below.</p>
 <h4>Who can see it</h4>
 <p>Other players can see your username, avatar, public creations, comments, chat and online status. Your bio, groups and favorites follow your privacy setting. Moderators can see reports, moderation records and chat to keep Blokburst safe. Blokburst runs on a third-party hosting platform that stores this data and handles sign-in under its own privacy policy. Fonts and code libraries load from public content networks (Google Fonts, cdnjs and jsDelivr), which receive your IP address as part of any normal web request.</p>
 <h4>How long we keep it</h4>
@@ -1607,12 +1650,19 @@ privacy:{t:'Privacy Policy',h:`
 <li>Download your data: Settings, then Download my data.</li>
 <li>Delete your account and everything you made: Settings, then Delete account.</li>
 <li>Change what others see: Settings, then Privacy.</li>
-<li>Anything else, including questions or a request to correct data: Safety, then Report a concern, then Privacy or data request.</li>
+<li>Correct, restrict or object to how we use your data, or ask a question: Safety, then Report a concern, then Privacy or data request, or ${LEGAL_REACH}.</li>
 </ul>
+<p>Depending on where you live, you may have the right to access, correct, delete, export, restrict or object to the use of your personal data, and to not be treated differently for using those rights. We do not sell your personal information or share it for cross-context behavioural advertising. If you are in the EU or UK and think we've handled your data wrongly, you can also complain to your local data protection authority.</p>
 <h4>Children</h4>
 <p>Blokburst is not for children under ${MIN_AGE}, and we don't knowingly collect their information. If we learn that an account belongs to a child under ${MIN_AGE}, we delete it. Parents who believe their child has an account can contact us through Report a concern.</p>
+<h4>Where your data is handled</h4>
+<p>Our hosting and sign-in providers may store and process data on servers in the United States and other countries. By using Blokburst you understand your data may be handled in a country with different data-protection laws from your own. Our providers use standard safeguards to protect it.</p>
+<h4>Cookies and local storage</h4>
+<p>Blokburst doesn't use advertising or tracking cookies. We store a small amount of data in your own browser only to run the service: that you passed the age check, your sign-in session so you stay logged in, and your display and control settings. Clearing your browser's storage for Blokburst signs you out and resets these. On the website, our sign-in provider also sets its own essential cookies to keep you logged in.</p>
+<h4>Contact</h4>
+<p>For anything about your privacy or this policy, ${LEGAL_REACH}.</p>
 <h4>Security</h4>
-<p>We limit who can change data with access rules, but no online service is perfectly secure. Never share personal information in chat or on your profile.</p>
+<p>We limit who can change data with access rules, run honeypots and filters to block bots and abuse, and support two-step sign-in, but no online service is perfectly secure. Never share personal information in chat or on your profile.</p>
 <h4>Changes</h4>
 <p>If we change this policy in an important way, we'll ask you to accept it again before you keep playing.</p>`},
 rules:{t:'Community Rules',h:`
@@ -2739,7 +2789,7 @@ function whereServer(uid){const p=MP.lobbyPeers.find(x=>x.by===uid&&x.presence&&
 function whereIs(uid){if(!MP.lobby)return null;const p=MP.lobbyPeers.find(x=>x.by===uid&&x.presence&&x.presence.where&&x.presence.where!=='home'&&!x.presence.inv);
   if(!p)return null;const base=String(p.presence.where).split('~')[0];return itemList(true).find(w=>roomName(w)===base)||null}
 async function mpJoin(g){
-  if(!MP.lobby||g.isTest)return;g.server=pickServer(g.c,g.wantServer);const rn=serverRoom(g.c,g.server);g.room=rn;
+  if(!MP.lobby||g.isTest)return;g.server=pickServer(g.c,g.wantServer);const rn=serverRoom(g.c,g.server);g.room=rn;partyGameStarted(g.c,g.server);
   try{const room=await MP.lobby.join(rn);if(G!==g){room.leave().catch(()=>{});return}
     MP.room=room;MP.roomName=rn;
     MP.unsubs.push(room.onPeers(ch=>mpPeers(g,ch),()=>{}));
@@ -3721,7 +3771,7 @@ function renderProfile(){
   else if(isAcct()){const blocked=(state.blocked||[]).includes(uid);
     actions=`${blocked?'':`<button class="btn ${fs==='friends'?'btn-secondary':'btn-primary'}" id="pfFriend">${{friends:'Friends',sent:'Request sent',incoming:'Accept friend request',none:'Add friend'}[fs]}</button>`}
       ${blocked?'':`<button class="btn btn-secondary" id="pfFollow">${(state.follows||{})[uid]?'Following':'Follow'}</button>`}
-      ${whereIs(uid)&&!blocked?'<button class="btn btn-primary" id="pfJoin">Join game</button>':''}<button class="btn btn-secondary" id="pfBlock">${blocked?'Unblock':'Block'}</button><button class="btn btn-secondary" id="pfReport">Report</button>${ACC.isAdmin?'<button class="btn btn-secondary" id="pfMod">Moderate</button>':''}`}
+      ${fs==='friends'&&!blocked?'<button class="btn btn-secondary" id="pfParty">Invite to party</button>':''}${fs==='friends'&&!blocked&&DM_ON()?'<button class="btn btn-secondary" id="pfDM">Message</button>':''}${whereIs(uid)&&!blocked?'<button class="btn btn-primary" id="pfJoin">Join game</button>':''}<button class="btn btn-secondary" id="pfBlock">${blocked?'Unblock':'Block'}</button><button class="btn btn-secondary" id="pfReport">Report</button>${ACC.isAdmin?'<button class="btn btn-secondary" id="pfMod">Moderate</button>':''}`}
   const favs=(p.favs||[]).map(id=>itemList().find(x=>x.id===id)).filter(Boolean);
   const groups=allGroups().filter(g=>g.owner===uid||(p.joined||[]).includes(g.id));
   el.innerHTML=`<div class="prof-banner" style="background:linear-gradient(135deg,${banner},color-mix(in srgb,${banner} 40%,#0b0d12))"><div class="prof-av">${avatarSvg(p.avatar)}</div></div>
@@ -3749,6 +3799,8 @@ function renderProfile(){
   if(q('pfEdit'))q('pfEdit').onclick=editProfile;
   if(q('pfFriend'))q('pfFriend').onclick=()=>{if(fs==='none'||fs==='incoming'){setFriend(uid,'ok');toast(fs==='incoming'?'You\'re now friends':'Friend request sent')}else confirmDlg(fs==='friends'?'Remove friend?':'Cancel request?','','Yes').then(y=>y&&setFriend(uid,'no'))};
   if(q('pfFollow'))q('pfFollow').onclick=()=>toggleFollow(uid);
+  if(q('pfDM'))q('pfDM').onclick=()=>openDM(uid);
+  if(q('pfParty'))q('pfParty').onclick=()=>partyInvite(uid);
   if(q('pfJoin'))q('pfJoin').onclick=()=>{const w=whereIs(uid);if(w)startGame(w,false,{server:whereServer(uid)})};
   if(q('pfBlock'))q('pfBlock').onclick=()=>toggleBlock(uid);
   if(q('pfReport'))q('pfReport').onclick=()=>openReport({kind:'player',uid,username:p.username,content:[p.status,p.bio].filter(Boolean).join(' - ')});
@@ -3779,7 +3831,7 @@ function incomingReqs(){return Object.keys(ACC.players).filter(uid=>friendState(
 function renderSocial(){
   const el=$('#view-social');if(!isAcct()){el.innerHTML='';return}
   const friends=Object.keys(ACC.players).filter(isFriend);const inc=incomingReqs();const out=Object.keys(friendMap()).filter(u=>friendState(u)==='sent'&&ACC.players[u]);
-  const tabs=[['friends',`Friends`,friends.length],['requests','Requests',inc.length],['following','Following',followingOf(ACC.id).length],['followers','Followers',followersOf(ACC.id).length],['groups','Groups',''],['find','Find players',''],['blocked','Blocked',(state.blocked||[]).length]];
+  const tabs=[['friends',`Friends`,friends.length],['requests','Requests',inc.length],['following','Following',followingOf(ACC.id).length],['followers','Followers',followersOf(ACC.id).length],['messages','Messages',dmUnreadCount()||''],['groups','Groups',''],['find','Find players',''],['blocked','Blocked',(state.blocked||[]).length]];
   const pm=(state.presence||{}).mode||'online';
   el.innerHTML=`<div class="page-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><h1>Social</h1><p>Friends, followers and groups.</p></div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select class="input" id="presSel" style="width:auto" aria-label="Your status"><option value="online" ${pm==='online'?'selected':''}>Online</option><option value="busy" ${pm==='busy'?'selected':''}>Busy</option><option value="invisible" ${pm==='invisible'?'selected':''}>Invisible</option></select>
@@ -3792,7 +3844,7 @@ function renderSocial(){
     return `<div class="li"><div class="av-sm" style="cursor:pointer" data-prof="${esc(uid)}">${avatarSvg(p.avatar)}</div><div class="info"><b>@${esc(String(p.username))}</b><small><span class="dot-${pr}"></span>${pr==='off'?esc(lastSeenTxt(uid)):PRES[pr]}${p.status?' · '+esc(filterText(String(p.status).slice(0,60)).text):''}${extra}</small></div><div class="acts" data-u="${esc(uid)}">${acts}</div></div>`};
   const lastPlayed=uid=>{const p=pdoc(uid);if(!p||(p.presence||{}).mode==='invisible')return '';const e=Object.entries(p.records||{}).filter(([,r])=>r&&r.last).sort((a,c)=>c[1].last-a[1].last)[0];if(!e)return '';const w=itemList().find(x=>x.id===e[0]);return w?` · played ${esc(w.title)} ${ago(e[1].last)}`:''};
   if(SOC.tab==='friends'){const sorted=friends.sort((a,c)=>({on:0,busy:1,off:2}[presence(a)]-{on:0,busy:1,off:2}[presence(c)]));
-    b.innerHTML=sorted.length?`<div class="list">${sorted.map(u=>{const w=whereIs(u);return row(u,`${w?`<button class="btn btn-primary" data-join="${esc(w.id)}" data-srv="${whereServer(u)}">Join</button>`:''}<button class="btn btn-secondary" data-prof="${esc(u)}">Profile</button><button class="btn btn-secondary" data-act="unfriend">Remove</button>`,w?` · <span class="live">playing ${esc(w.title)} now</span>`:lastPlayed(u))}).join('')}</div>`:'<div class="empty"><h3>No friends yet</h3>Find players and send them a friend request.</div>'}
+    b.innerHTML=sorted.length?`<div class="list">${sorted.map(u=>{const w=whereIs(u);return row(u,`${w?`<button class="btn btn-primary" data-join="${esc(w.id)}" data-srv="${whereServer(u)}">Join</button>`:''}<button class="btn btn-secondary" data-act="party">Invite to party</button>${DM_ON()?'<button class="btn btn-secondary" data-act="dm">Message</button>':''}<button class="btn btn-secondary" data-prof="${esc(u)}">Profile</button><button class="btn btn-secondary" data-act="unfriend">Remove</button>`,w?` · <span class="live">playing ${esc(w.title)} now</span>`:lastPlayed(u))}).join('')}</div>`:'<div class="empty"><h3>No friends yet</h3>Find players and send them a friend request.</div>'}
   else if(SOC.tab==='requests'){b.innerHTML=`<div class="label">Received</div>${inc.length?`<div class="list" style="margin-bottom:20px">${inc.map(u=>row(u,'<button class="btn btn-primary" data-act="accept">Accept</button><button class="btn btn-secondary" data-act="decline">Decline</button>')).join('')}</div>`:'<div class="empty" style="margin-bottom:20px">No requests right now.</div>'}
     <div class="label">Sent</div>${out.length?`<div class="list">${out.map(u=>row(u,'<button class="btn btn-secondary" data-act="cancel">Cancel</button>')).join('')}</div>`:'<div class="empty">No pending requests.</div>'}`}
   else if(SOC.tab==='following'){const l=followingOf(ACC.id);b.innerHTML=l.length?`<div class="list">${l.map(u=>row(u,'<button class="btn btn-secondary" data-act="unfollow">Unfollow</button>')).join('')}</div>`:'<div class="empty">You\'re not following anyone yet.</div>'}
@@ -3803,13 +3855,238 @@ function renderSocial(){
       $('#findRes').innerHTML=res.length?res.map(([pid,p])=>personCard(pid,p)).join(''):'<p style="color:var(--faint)">No players found.</p>';wireProfLinks($('#findRes'))};
     draw();$('#findP').oninput=e=>{SOC.q=e.target.value;draw()};$('#findP').focus()}
   else if(SOC.tab==='groups')renderGroups(b);
+  else if(SOC.tab==='messages'){renderMessages(b);return}
   b.querySelectorAll('[data-join]').forEach(btn=>btn.onclick=()=>{const w=findItem(btn.dataset.join);if(w)startGame(w,false,{server:+btn.dataset.srv||0})});
   b.querySelectorAll('[data-act]').forEach(btn=>btn.onclick=async()=>{const u=btn.closest('[data-u]').dataset.u;const a=btn.dataset.act;
     if(a==='accept'){setFriend(u,'ok');toast('You\'re now friends')}else if(a==='decline'||a==='cancel')setFriend(u,'no');
     else if(a==='unfriend'){if(await confirmDlg('Remove friend?',`@${uname(u)} will be removed from your friends.`,'Remove'))setFriend(u,'no')}
-    else if(a==='unfollow'||a==='follow')toggleFollow(u);else if(a==='unblock')toggleBlock(u)});
+    else if(a==='unfollow'||a==='follow')toggleFollow(u);else if(a==='unblock')toggleBlock(u);else if(a==='dm')openDM(u);else if(a==='party')partyInvite(u)});
   wireProfLinks(b);
 }
+/* ================= parties =================
+   A party is up to 6 friends. The leader keeps the party in their own player data ({id, inv, game}); members
+   point back to it with partyOf. Someone counts as a member only when both sides agree, so nobody can add
+   themselves. When the leader joins a game, members follow into the same server. */
+const PARTY_MAX=6;
+const PT={sig:'',declined:new Set(),followAt:0,open:true,toastFor:new Set(),follow:null};
+const rid=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
+function partyOfDoc(uid){const p=pdoc(uid);return p&&p.party&&typeof p.party==='object'&&typeof p.party.id==='string'?p.party:null}
+// Who leads my party, or null.
+function partyLeader(){if(!isAcct())return null;if(partyOfDoc(ACC.id))return ACC.id;const po=state.partyOf;if(!po||!po.l)return null;
+  const L=partyOfDoc(po.l);if(!L||L.id!==po.id||!(L.inv||{})[ACC.id]||MOD.suspended[po.l])return null;return po.l}
+function partyMembers(leader){const L=partyOfDoc(leader);if(!L)return [];
+  return [leader,...Object.keys(L.inv||{}).filter(u=>{const p=pdoc(u);return p&&p.partyOf&&p.partyOf.l===leader&&p.partyOf.id===L.id&&!MOD.suspended[u]})]}
+function partyPending(leader){const L=partyOfDoc(leader);if(!L)return [];const m=new Set(partyMembers(leader));return Object.keys(L.inv||{}).filter(u=>!m.has(u)&&ACC.players[u])}
+function partyInvites(){if(!isAcct())return [];const mine=partyLeader();const out=[];
+  for(const [uid,p] of Object.entries(ACC.players)){if(uid===ACC.id||!p||!p.party||!(p.party.inv||{})[ACC.id])continue;
+    if(uid===mine||(state.blocked||[]).includes(uid)||MOD.suspended[uid]||!isFriend(uid)||PT.declined.has(uid+':'+p.party.id))continue;
+    if(Date.now()-(+p.party.inv[ACC.id]||0)>2*36e5)continue;out.push(uid)}return out}
+function partyInvite(u){
+  if(!isAcct())return;if(!isFriend(u))return toast('You can only invite friends');
+  const lead=partyLeader();if(lead&&lead!==ACC.id)return toast('Only the party leader can invite people');
+  const cur=partyOfDoc(ACC.id)||{id:rid(10),inv:{},at:Date.now()};
+  if(partyMembers(ACC.id).length+partyPending(ACC.id).length>=PARTY_MAX&&!(cur.inv||{})[u])return toast(`A party can have up to ${PARTY_MAX} players`);
+  if(state.partyOf){state.partyOf=null}
+  state.party={...cur,inv:{...(cur.inv||{}),[u]:Date.now()}};save();ACC.version++;partyRender(true);toast(`Invited @${uname(u)} to your party`)}
+function partyAccept(l){const L=partyOfDoc(l);if(!L)return toast('That party has ended');
+  if(partyOfDoc(ACC.id))partyDisband(true);vcLeave();state.partyOf={l,id:L.id};save();ACC.version++;partyRender(true);toast(`You joined @${uname(l)}'s party`);
+  const g=L.game;if(g&&+g.at>Date.now()-10*60e3)PT.followAt=+g.at}
+function partyDecline(l){const L=partyOfDoc(l);if(L)PT.declined.add(l+':'+L.id);partyRender(true)}
+function partyLeave(){vcLeave();if(partyOfDoc(ACC.id))return partyDisband();state.partyOf=null;save();ACC.version++;partyRender(true);toast('You left the party')}
+function partyDisband(quiet){vcLeave();state.party=null;save();ACC.version++;partyRender(true);if(!quiet)toast('Party ended')}
+function partyKick(u){const L=partyOfDoc(ACC.id);if(!L)return;const inv={...(L.inv||{})};delete inv[u];state.party={...L,inv};save();ACC.version++;partyRender(true)}
+// Called when the leader picks a server for a game.
+function partyGameStarted(c,server){if(!c||!c.id||!partyOfDoc(ACC.id)||partyMembers(ACC.id).length<2)return;
+  state.party={...partyOfDoc(ACC.id),game:{w:c.id,s:server||1,at:Date.now()}};save();ACC.version++}
+function partyFollowCheck(){const l=partyLeader();if(!l||l===ACC.id)return;const g=(partyOfDoc(l)||{}).game;if(!g||!(+g.at>PT.followAt))return;
+  if(Date.now()-+g.at>90e3){PT.followAt=+g.at;return}
+  PT.followAt=+g.at;const w=findItem(g.w);if(!w)return;
+  if(G&&G.c&&G.c.id===w.id&&(G.server===+g.s||G.isTest))return;
+  if(G&&G.isTest||currentView==='create'&&!G){toast(`Your party is playing ${w.title}. Open the party to join.`);PT.follow={w,s:+g.s,at:+g.at};partyRender(true);return}
+  PT.follow={w,s:+g.s,at:Date.now()+5000};partyRender(true);
+  const at=PT.follow.at;setTimeout(()=>{if(!PT.follow||PT.follow.at!==at)return;const f=PT.follow;PT.follow=null;partyRender(true);if(G)teardownGame();startGame(f.w,false,{server:f.s})},5000)}
+function partyDock(){let d=$('#partyDock');if(!d){d=document.createElement('div');d.id='partyDock';d.className='pdock';d.setAttribute('aria-live','polite');document.body.appendChild(d)}return d}
+function partyRender(force){
+  if(!isAcct()){const d=$('#partyDock');if(d)d.remove();return}
+  const lead=partyLeader();const mem=lead?partyMembers(lead):[];const pend=lead===ACC.id?partyPending(ACC.id):[];const inv=partyInvites();
+  const sig=JSON.stringify([lead,mem,pend,inv,PT.open,!!PT.follow,VC.on,VC.muted,[...VC.mutedPeers],VC.status,mem.map(u=>presence(u)),Object.keys(VC.peers||{}).length,currentView,!!G]);
+  if(!force&&sig===PT.sig)return;PT.sig=sig;const d=partyDock();
+  if(lead&&mem.length<2&&lead!==ACC.id){/* leader left: stop pointing at a party that's gone */}
+  if(!lead&&!inv.length){d.hidden=true;d.innerHTML='';vcLeave();return}d.hidden=false;
+  const invHtml=inv.map(l=>`<div class="pd-inv" data-l="${esc(l)}"><div class="av-sm">${avatarSvg((pdoc(l)||{}).avatar)}</div><div class="info"><b>@${esc(uname(l))}</b><small>invited you to their party</small></div><button class="btn btn-primary" data-pa="acc">Join</button><button class="btn btn-secondary" data-pa="dec">No thanks</button></div>`).join('');
+  if(!lead){d.innerHTML=`<div class="pd-card">${invHtml}</div>`;wireDock(d);return}
+  const friendsOut=Object.keys(ACC.players).filter(u=>isFriend(u)&&!mem.includes(u)&&!pend.includes(u)&&!(state.blocked||[]).includes(u));
+  const row=u=>{const p=pdoc(u)||{};const pr=presence(u);const w=whereIs(u);const lvl=VC.level[u]||0;const inVc=u===ACC.id?VC.on:!!(VC.peers[u]&&VC.peers[u].live);
+    return `<div class="pd-row" data-u="${esc(u)}"><div class="av-sm${lvl>.06?' talk':''}" data-prof="${esc(u)}">${avatarSvg(p.avatar)}</div><div class="info"><b>@${esc(uname(u))}${u===ACC.id?' (you)':''}</b><small>${u===lead?'Leader · ':''}${inVc?'In voice · ':''}${w?'Playing '+esc(w.title):PRES[pr]}</small></div>
+      <div class="acts">${u!==ACC.id&&VC.on&&inVc?`<button class="pd-ic" data-pa="pmute" title="${VC.mutedPeers.has(u)?'Unmute':'Mute'} @${esc(uname(u))}">${VC.mutedPeers.has(u)?'Unmute':'Mute'}</button>`:''}${u!==ACC.id?`<button class="pd-ic" data-pa="rep" title="Report">Report</button>`:''}${lead===ACC.id&&u!==ACC.id?`<button class="pd-ic" data-pa="kick" title="Remove from party">Remove</button>`:''}</div></div>`};
+  const voiceBtns=!window.BB_SITE?'':VC.on?`<button class="btn ${VC.muted?'btn-primary':'btn-secondary'}" data-pa="mute">${VC.muted?'Unmute mic':'Mute mic'}</button><button class="btn btn-secondary" data-pa="vleave">Leave voice</button>`:`<button class="btn btn-secondary" data-pa="vjoin"${mem.length<2?' disabled title="Invite a friend first"':''}>Join voice</button>`;
+  d.innerHTML=`<div class="pd-card${PT.open?'':' min'}"><button class="pd-head" data-pa="tog" aria-expanded="${PT.open}"><span class="pd-dot${VC.on?' on':''}"></span><b>Party</b><small>${mem.length}/${PARTY_MAX}${VC.on?' · voice'+(VC.muted?' (muted)':''):''}</small><span class="chev">${PT.open?'Hide':'Show'}</span></button>
+    ${PT.open?`<div class="pd-body">${PT.follow?`<div class="pd-follow">${PT.follow.at>Date.now()?'Joining':'Your party is in'} <b>${esc(PT.follow.w.title)}</b>${PT.follow.at>Date.now()?'…':''}<button class="link-btn" data-pa="${PT.follow.at>Date.now()?'stay':'go'}">${PT.follow.at>Date.now()?'Stay here':'Join them'}</button></div>`:''}
+      ${mem.map(row).join('')}${pend.map(u=>`<div class="pd-row pend" data-u="${esc(u)}"><div class="av-sm">${avatarSvg((pdoc(u)||{}).avatar)}</div><div class="info"><b>@${esc(uname(u))}</b><small>Invited</small></div><div class="acts"><button class="pd-ic" data-pa="kick">Cancel</button></div></div>`).join('')}
+      ${invHtml}
+      ${VC.status?`<div class="pd-note">${esc(VC.status)}</div>`:''}
+      <div class="pd-foot">${lead===ACC.id&&mem.length+pend.length<PARTY_MAX?`<select class="input" id="pdInv" aria-label="Invite a friend"><option value="">Invite a friend…</option>${friendsOut.map(u=>`<option value="${esc(u)}">@${esc(uname(u))}</option>`).join('')}</select>`:''}
+        <div class="pd-btns">${voiceBtns}<button class="btn btn-secondary" data-pa="leave">${lead===ACC.id?'End party':'Leave'}</button></div></div></div>`:''}</div>`;
+  wireDock(d);
+}
+function wireDock(d){
+  wireProfLinks(d);const s=$('#pdInv');if(s)s.onchange=()=>{if(s.value)partyInvite(s.value)};
+  d.querySelectorAll('[data-pa]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const a=b.dataset.pa;const u=(b.closest('[data-u]')||{}).dataset?.u;const l=(b.closest('[data-l]')||{}).dataset?.l;
+    if(a==='tog'){PT.open=!PT.open;partyRender(true)}
+    else if(a==='acc')partyAccept(l);else if(a==='dec')partyDecline(l);
+    else if(a==='leave'){if(await confirmDlg(partyLeader()===ACC.id?'End the party?':'Leave the party?',partyLeader()===ACC.id?'Everyone will be removed from the party.':'You can join again if they invite you.',partyLeader()===ACC.id?'End party':'Leave',false))partyLeave()}
+    else if(a==='kick')partyKick(u);
+    else if(a==='rep')openReport({kind:'voice',uid:u,username:uname(u),content:'Reported from a party'+(VC.on?' voice chat':'')});
+    else if(a==='stay'){PT.follow=null;partyRender(true)}
+    else if(a==='go'){const f=PT.follow;PT.follow=null;partyRender(true);if(f){if(G)teardownGame();startGame(f.w,false,{server:f.s})}}
+    else if(a==='vjoin')vcJoin();else if(a==='vleave')vcLeave();else if(a==='mute')vcMute();
+    else if(a==='pmute'){VC.mutedPeers.has(u)?VC.mutedPeers.delete(u):VC.mutedPeers.add(u);vcApplyVolumes();partyRender(true)}});
+}
+// Leader is gone or removed us: clear our pointer so we're free to join another party.
+function partyTidy(){if(!isAcct()||!MOD.loaded)return;const po=state.partyOf;if(po&&po.l&&ACC.players[po.l]){const L=partyOfDoc(po.l);if(!L||L.id!==po.id||!(L.inv||{})[ACC.id]){state.partyOf=null;save();vcLeave();toast('The party ended')}}}
+setInterval(()=>{if(!isAcct())return;partyTidy();partyFollowCheck();partyRender(false);
+  const inv=partyInvites();for(const l of inv){const k=l+':'+(partyOfDoc(l)||{}).id;if(!PT.toastFor.has(k)){PT.toastFor.add(k);toast(`@${uname(l)} invited you to a party`);try{sfx('ping',.5)}catch(e){}}}},1000);
+
+/* ================= party voice chat (website only) =================
+   Direct audio between party members. The connection details are exchanged on a private channel that the
+   database only lets current party members join. Nothing is recorded or stored. */
+const VC={on:false,stream:null,ch:null,peers:{},muted:false,mutedPeers:new Set(),level:{},status:'',topic:'',ac:null,an:{},meter:null};
+const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}];
+const VC_KEY='bb_voice_ok';
+async function vcJoin(){
+  if(!window.BB_SITE||!BB_SITE.voice)return toast('Voice chat is available on the Blokburst website');
+  const lead=partyLeader();if(!lead)return;const mem=partyMembers(lead);if(mem.length<2)return toast('Invite a friend first');
+  const st=chatStatus();if(st)return toast(st);
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.RTCPeerConnection)return toast('Your browser doesn\'t support voice chat');
+  let ok=false;try{ok=localStorage.getItem(VC_KEY)==='1'}catch(e){}
+  if(!ok){const v=await dialog({title:'Voice chat',text:'Talk with the friends in your party. Before you join:',ok:'Join voice',
+      body:`<ul class="vc-rules"><li>Only people in your party can hear you. Nothing is recorded.</li><li>Never say personal info like your full name, school, address or phone number.</li><li>Be kind. You can mute anyone, and Report sends a report to moderators.</li><li>Voice connects directly to your friends' devices, so like most voice apps they could see your internet address.</li></ul>`});
+    if(!v)return;try{localStorage.setItem(VC_KEY,'1')}catch(e){}}
+  try{VC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
+  catch(e){return toast(e&&e.name==='NotAllowedError'?'Microphone access was blocked. Allow it in your browser to use voice chat.':'No microphone was found')}
+  VC.on=true;VC.muted=false;VC.status='Connecting…';VC.topic=lead+':'+partyOfDoc(lead).id;
+  try{VC.ac=new (window.AudioContext||window.webkitAudioContext)();vcWatch(ACC.id,VC.stream)}catch(e){}
+  VC.ch=BB_SITE.voice(VC.topic,{onSig:vcSignal,onPeers:vcPeers,onStatus:s=>{VC.status=s==='SUBSCRIBED'?'':s==='CHANNEL_ERROR'?'Voice couldn\'t connect. Try again in a moment.':VC.status;partyRender(true)}});
+  if(!VC.meter)VC.meter=setInterval(vcMeter,150);
+  partyRender(true);try{sfx('ping',.4)}catch(e){}
+}
+function vcLeave(){if(!VC.on&&!VC.ch)return;VC.on=false;
+  for(const u of Object.keys(VC.peers))vcDrop(u);VC.peers={};
+  if(VC.ch){try{VC.ch.close()}catch(e){}VC.ch=null}
+  if(VC.stream){VC.stream.getTracks().forEach(t=>t.stop());VC.stream=null}
+  if(VC.ac){try{VC.ac.close()}catch(e){}VC.ac=null}VC.an={};VC.level={};VC.status='';clearInterval(VC.meter);VC.meter=null;
+  partyRender(true)}
+function vcMute(){VC.muted=!VC.muted;if(VC.stream)VC.stream.getAudioTracks().forEach(t=>t.enabled=!VC.muted);partyRender(true)}
+const vcAllowed=u=>{const l=partyLeader();return !!l&&u!==ACC.id&&partyMembers(l).includes(u)&&!(state.blocked||[]).includes(u)};
+function vcPeers(uids){if(!VC.on)return;const here=new Set(uids);
+  for(const u of Object.keys(VC.peers))if(!here.has(u)||!vcAllowed(u))vcDrop(u);
+  for(const u of here)if(vcAllowed(u)&&!VC.peers[u]&&ACC.id<u)vcOffer(u);partyRender(true)}
+function vcPc(u){
+  const pc=new RTCPeerConnection({iceServers:ICE});const peer={pc,live:false,audio:null,q:[]};VC.peers[u]=peer;
+  VC.stream.getTracks().forEach(t=>pc.addTrack(t,VC.stream));
+  pc.onicecandidate=e=>{if(e.candidate&&VC.ch)VC.ch.send({to:u,type:'ice',c:e.candidate.toJSON()})};
+  pc.ontrack=e=>{const s=e.streams[0];if(!s)return;const a=peer.audio||new Audio();a.autoplay=true;a.srcObject=s;peer.audio=a;a.play().catch(()=>{});vcWatch(u,s);vcApplyVolumes()};
+  pc.onconnectionstatechange=()=>{peer.live=pc.connectionState==='connected';if(['failed','closed'].includes(pc.connectionState)){vcDrop(u);if(VC.on&&ACC.id<u)setTimeout(()=>{if(VC.on&&!VC.peers[u]&&vcAllowed(u))vcOffer(u)},1500)}partyRender(true)};
+  return peer}
+async function vcOffer(u){const peer=vcPc(u);try{const o=await peer.pc.createOffer();await peer.pc.setLocalDescription(o);VC.ch.send({to:u,type:'offer',sdp:o.sdp})}catch(e){vcDrop(u)}}
+async function vcSignal(m){if(!VC.on||!m||!vcAllowed(m.from))return;const u=m.from;
+  try{
+    if(m.type==='offer'){if(VC.peers[u])vcDrop(u);const peer=vcPc(u);await peer.pc.setRemoteDescription({type:'offer',sdp:m.sdp});
+      const a=await peer.pc.createAnswer();await peer.pc.setLocalDescription(a);VC.ch.send({to:u,type:'answer',sdp:a.sdp});for(const c of peer.q.splice(0))await peer.pc.addIceCandidate(c)}
+    else if(m.type==='answer'){const peer=VC.peers[u];if(peer&&peer.pc.signalingState==='have-local-offer'){await peer.pc.setRemoteDescription({type:'answer',sdp:m.sdp});for(const c of peer.q.splice(0))await peer.pc.addIceCandidate(c)}}
+    else if(m.type==='ice'){const peer=VC.peers[u];if(!peer)return;if(peer.pc.remoteDescription)await peer.pc.addIceCandidate(m.c);else peer.q.push(m.c)}
+  }catch(e){}}
+function vcDrop(u){const p=VC.peers[u];if(!p)return;delete VC.peers[u];try{p.pc.close()}catch(e){}if(p.audio){p.audio.srcObject=null}delete VC.an[u];delete VC.level[u]}
+function vcApplyVolumes(){const vol=(PREFS.voice??80)/100;for(const [u,p] of Object.entries(VC.peers))if(p.audio)p.audio.volume=VC.mutedPeers.has(u)?0:vol}
+function vcWatch(u,stream){if(!VC.ac)return;try{const src=VC.ac.createMediaStreamSource(stream);const an=VC.ac.createAnalyser();an.fftSize=512;src.connect(an);VC.an[u]={an,buf:new Uint8Array(an.fftSize)}}catch(e){}}
+function vcMeter(){let ch=false;for(const [u,o] of Object.entries(VC.an)){o.an.getByteTimeDomainData(o.buf);let s=0;for(const v of o.buf){const x=(v-128)/128;s+=x*x}
+  let lvl=Math.sqrt(s/o.buf.length)*3;if(u===ACC.id&&VC.muted)lvl=0;if(VC.mutedPeers.has(u))lvl=0;const was=(VC.level[u]||0)>.06;VC.level[u]=lvl;if(was!==(lvl>.06))ch=true}
+  if(ch){const d=$('#partyDock');if(d)d.querySelectorAll('.pd-row').forEach(r=>{const av=r.querySelector('.av-sm');if(av)av.classList.toggle('talk',(VC.level[r.dataset.u]||0)>.06)})}}
+window.addEventListener('beforeunload',()=>vcLeave());
+
+/* ================= private messages =================
+   Friends only. Each conversation is one document that only the two players (and moderators, for reports) can read.
+   The website's database enforces the rules; the claude.ai version has no private storage, so it shows a notice. */
+const DM={convos:{},open:null,q:Promise.resolve(),last:0,seenIds:new Set(),ready:false};
+const DM_ON=()=>!!window.BB_SITE&&isAcct();
+// Read markers stay on this device so nobody else can see who you message.
+const dmReadKey=()=>'bb_dmread_'+ACC.id;
+function dmReadMap(){try{const v=JSON.parse(localStorage.getItem(dmReadKey())||'{}');return v&&typeof v==='object'?v:{}}catch(e){return {}}}
+const dmId=u=>[ACC.id,u].sort().join('_');
+const dmOther=id=>{const [a,b]=String(id).split('_');return a===ACC.id?b:a};
+const dmMsgs=id=>(DM.convos[id]&&Array.isArray(DM.convos[id].msgs)?DM.convos[id].msgs:[]).filter(m=>m&&typeof m.t==='string');
+const dmLast=id=>{const m=dmMsgs(id);return m[m.length-1]};
+function dmUnread(id){if(!DM_ON())return 0;const r=+(dmReadMap()[id])||0;const o=dmOther(id);if((state.blocked||[]).includes(o))return 0;return dmMsgs(id).filter(m=>m.f!==ACC.id&&+m.ts>r).length}
+function dmUnreadCount(){if(!DM_ON())return 0;return Object.keys(DM.convos).reduce((n,id)=>n+(dmUnread(id)?1:0),0)}
+function dmStart(){if(!DM_ON())return;
+  CHAT.unsubs.push(ACC.db.collection('dm').onSnapshot(s=>{const c={};s.docs.forEach(d=>{if(d.exists)c[d.id]=d.data()});
+    for(const [id,d] of Object.entries(c))for(const m of (d.msgs||[])){if(!m||DM.seenIds.has(m.id))continue;DM.seenIds.add(m.id);
+      if(DM.ready&&m.f!==ACC.id&&!(state.blocked||[]).includes(m.f)&&!(currentView==='social'&&SOC.tab==='messages'&&DM.open===dmOther(id)&&!document.hidden))toast(`New message from @${uname(m.f)}`)}
+    DM.convos=c;DM.ready=true;dmRefresh()},()=>{}))}
+let dmRT=null;function dmRefresh(){updateBadges();if(currentView==='social'&&SOC.tab==='messages'){clearTimeout(dmRT);dmRT=setTimeout(()=>{const b=$('#socBody');if(!b)return;if(document.activeElement&&document.activeElement.id==='dmIn'){dmDrawList();dmDrawThread()}else if(!typing())renderMessages(b)},60)}}
+function dmMarkRead(id){const l=dmLast(id);if(!l)return;const r=dmReadMap();if(+r[id]>=+l.ts)return;
+  const next={...r,[id]:+l.ts};const keys=Object.keys(next);if(keys.length>200)keys.sort((a,b)=>next[a]-next[b]).slice(0,keys.length-200).forEach(k=>delete next[k]);
+  try{localStorage.setItem(dmReadKey(),JSON.stringify(next))}catch(e){}updateBadges()}
+function openDM(u){if(!isAcct())return;SOC.tab='messages';SOC.group=null;DM.open=u;show('social')}
+function renderMessages(b){
+  if(!DM_ON()){b.innerHTML='<div class="empty"><h3>Private messages</h3>Private messages between friends are available on the Blokburst website.</div>';return}
+  const friends=Object.keys(ACC.players).filter(isFriend);
+  const ids=Object.keys(DM.convos).filter(id=>dmMsgs(id).length&&ACC.players[dmOther(id)]&&!MOD.suspended[dmOther(id)]).sort((a,c)=>(+(dmLast(c)||{}).ts||0)-(+(dmLast(a)||{}).ts||0));
+  const listed=new Set(ids.map(dmOther));const others=friends.filter(u=>!listed.has(u));
+  if(DM.open&&!ACC.players[DM.open])DM.open=null;
+  b.innerHTML=`<div class="dm-wrap${DM.open?' has-open':''}"><div class="dm-list" id="dmList"></div><div class="dm-thread" id="dmThread"></div></div>`;
+  dmDrawList(ids,others);dmDrawThread();
+}
+function dmDrawList(ids,others){const el=$('#dmList');if(!el)return;
+  if(!ids){const friends=Object.keys(ACC.players).filter(isFriend);ids=Object.keys(DM.convos).filter(id=>dmMsgs(id).length&&ACC.players[dmOther(id)]&&!MOD.suspended[dmOther(id)]).sort((a,c)=>(+(dmLast(c)||{}).ts||0)-(+(dmLast(a)||{}).ts||0));
+    const listed=new Set(ids.map(dmOther));others=friends.filter(u=>!listed.has(u))}
+  el.innerHTML=`<div class="dm-new"><select class="input" id="dmNew" aria-label="Start a conversation"><option value="">New message…</option>${others.map(u=>`<option value="${esc(u)}">@${esc(uname(u))}</option>`).join('')}</select></div>
+    ${ids.map(id=>{const u=dmOther(id);const l=dmLast(id);const un=dmUnread(id);const p=pdoc(u)||{};
+      return `<button class="dm-item${DM.open===u?' on':''}" data-dmu="${esc(u)}"><div class="av-sm">${avatarSvg(p.avatar)}</div><div class="info"><b>@${esc(uname(u))}</b><small>${l.f===ACC.id?'You: ':''}${esc(filterText(l.t).text.slice(0,40))}</small></div><div class="meta"><small>${ago(+l.ts)}</small>${un?`<span class="dm-dot">${un>9?'9+':un}</span>`:''}</div></button>`}).join('')||'<p class="dm-none">No conversations yet. Pick a friend above to start one.</p>'}`;
+  const b=$('#socBody');
+  $('#dmNew').onchange=e=>{if(e.target.value){DM.open=e.target.value;renderMessages(b)}};
+  el.querySelectorAll('[data-dmu]').forEach(x=>x.onclick=()=>{DM.open=x.dataset.dmu;renderMessages(b)});
+}
+function dmDrawThread(){const el=$('#dmThread');if(!el)return;const u=DM.open;
+  if(!u){el.innerHTML='<div class="dm-empty">Select a conversation</div>';return}
+  const id=dmId(u);const msgs=dmMsgs(id);const fr=isFriend(u);const blocked=(state.blocked||[]).includes(u);const p=pdoc(u)||{};const pr=presence(u);
+  const keep=el.querySelector('#dmIn');const draft=keep?keep.value:'';const hadFocus=keep&&document.activeElement===keep;
+  const ob=el.querySelector('.dm-msgs');const atBottom=!ob||ob.scrollHeight-ob.scrollTop-ob.clientHeight<40;
+  const st=chatStatus();const can=fr&&!blocked&&!st;
+  el.innerHTML=`<div class="dm-head"><button class="link-btn dm-back" aria-label="Back to conversations">←</button><div class="av-sm" data-prof="${esc(u)}" style="cursor:pointer">${avatarSvg(p.avatar)}</div><div class="info"><b>@${esc(uname(u))}</b><small><span class="dot-${pr}"></span>${pr==='off'?esc(lastSeenTxt(u)):PRES[pr]}</small></div><button class="link-btn" data-prof="${esc(u)}">Profile</button></div>
+    <div class="dm-msgs" id="dmMsgs">${msgs.length?msgs.map((m,i)=>{const mine=m.f===ACC.id;const prev=msgs[i-1];const gap=!prev||+m.ts-+prev.ts>15*60e3;
+      return `${gap?`<div class="dm-time">${new Date(+m.ts).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</div>`:''}<div class="dm-msg${mine?' me':''}" data-mid="${esc(m.id)}"><div class="bub">${esc(filterText(m.t).text)}</div>${mine?'':'<button class="dm-rep" title="Report this message" aria-label="Report this message">Report</button>'}</div>`}).join(''):`<div class="dm-empty">Say hi to @${esc(uname(u))}. Keep it friendly and never share personal info.</div>`}</div>
+    ${can?`<form class="dm-form" id="dmForm" autocomplete="off"><input class="input" id="dmIn" maxlength="500" placeholder="Message @${esc(uname(u))}" aria-label="Message"><button class="btn btn-primary">Send</button></form>`
+      :`<div class="dm-off">${blocked?'You blocked this player. Unblock them to send messages.':!fr?'You can only message friends.':esc(st)}</div>`}`;
+  const box=$('#dmMsgs');if(atBottom)box.scrollTop=box.scrollHeight;
+  wireProfLinks(el);
+  el.querySelector('.dm-back').onclick=()=>{DM.open=null;const b=$('#socBody');if(b)renderMessages(b)};
+  el.querySelectorAll('.dm-rep').forEach(x=>x.onclick=()=>{const m=msgs.find(y=>y.id===x.closest('[data-mid]').dataset.mid);if(m)openReport({kind:'dm',uid:u,username:uname(u),msgId:m.id,content:m.t})});
+  const f=$('#dmForm');if(f){const inp=$('#dmIn');inp.value=draft;f.onsubmit=async e=>{e.preventDefault();const raw=inp.value.trim();if(!raw)return;inp.value='';const ok=await dmSend(u,raw);const n=$('#dmIn');if(n){if(!ok&&!n.value)n.value=raw;n.focus()}};
+    if(hadFocus||!('ontouchstart' in window))inp.focus()}
+  if(!document.hidden)dmMarkRead(id);
+}
+async function dmSend(u,raw){
+  if(!DM_ON()||!isFriend(u)){toast('You can only message friends');return false}
+  if((state.blocked||[]).includes(u)){toast('You blocked this player');return false}
+  const st=chatStatus();if(st){toast(st);return false}
+  if(Date.now()-DM.last<700){toast('Slow down a little');return false}
+  const f=filterText(raw.slice(0,500));if(amGate(f))return false;
+  const id=dmId(u);const mine=dmMsgs(id).filter(m=>m.f===ACC.id);const lm=mine[mine.length-1];
+  if(lm&&lm.t===f.text&&Date.now()-lm.ts<15000){amStrike('Please don\'t repeat the same message');return false}
+  if(mine.filter(m=>m.ts>Date.now()-30000).length>=10){amStrike('You\'re sending messages too fast');return false}
+  const msg={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),f:ACC.id,t:f.text,ts:Date.now()};DM.last=Date.now();DM.seenIds.add(msg.id);
+  const [a,b]=id.split('_');const build=base=>({a,b,msgs:[...(base||[]).filter(m=>m&&m.id!==msg.id),msg].slice(-100)});
+  const before=dmMsgs(id).filter(m=>m.id!==msg.id);DM.convos[id]=build(before);dmDrawList();dmDrawThread();
+  const ref=ACC.db.doc('dm/'+id);
+  DM.q=DM.q.then(async()=>{try{await ref.set(build(before))}catch(e){
+      // someone else wrote at the same moment: load the latest and try once more
+      try{const s=await ref.get();await ref.set(build(s.exists?s.data().msgs:[]))}catch(e2){
+        DM.convos[id]={a,b,msgs:dmMsgs(id).filter(m=>m.id!==msg.id)};dmDrawThread();const em=String(e2&&e2.message||'');
+        toast(/AutoMod/.test(em)?'AutoMod blocked that message':/friends/.test(em)?'You can only message friends':/can't chat|blocked you/.test(em)?'You can\'t message this player right now':'Message failed to send')}}});
+  if(f.flagged&&!f.severe)toast('Some words were filtered');
+  return true}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DM.open&&currentView==='social'&&SOC.tab==='messages')dmMarkRead(dmId(DM.open))});
 function renderGroups(b){
   const gs=allGroups();const mine=gs.filter(g=>g.owner===ACC.id||groupMembers(g).includes(ACC.id));
   if(SOC.group){const g=gs.find(x=>x.id===SOC.group);if(!g){SOC.group=null;return renderGroups(b)}
@@ -3877,7 +4154,7 @@ function notifications(){const out=[];if(!isAcct()||ACC.status!=='ready')return 
   return out.filter(x=>x.ts).sort((a,b)=>b.ts-a.ts).slice(0,40)}
 function updateBadges(){if(!isAcct())return;const ns=notifications();const unread=ns.filter(n=>n.ts>(state.notifSeen||0)&&n.ts<=Date.now()).length;
   const bb=$('#bellBadge');bb.textContent=unread>9?'9+':unread;bb.classList.toggle('show',unread>0);
-  const inc=incomingReqs().length;const sb=$('#socialBadge');sb.textContent=inc;sb.classList.toggle('show',inc>0)}
+  const inc=incomingReqs().length+dmUnreadCount();const sb=$('#socialBadge');sb.textContent=inc>9?'9+':inc;sb.classList.toggle('show',inc>0)}
 $('#bellBtn').onclick=e=>{e.stopPropagation();const n=$('#notif');if(n.classList.contains('open')){n.classList.remove('open');return}
   const ns=notifications();const seen=state.notifSeen||0;
   n.innerHTML=`<div class="nh">Notifications<button class="link-btn" id="nClose">Close</button></div>`+(ns.length?ns.map((x,i)=>`<button class="nitem ${x.ts>seen?'unread':''}" data-n="${i}"><span class="ni"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:6px"></span></span><span>${x.t}<small>${x.ts>Date.now()?'upcoming':ago(x.ts)}</small></span></button>`).join(''):'<div style="padding:20px;text-align:center;color:var(--faint)">You\'re all caught up.</div>');
@@ -3906,7 +4183,7 @@ async function deleteAccount(){const v=await dialog({title:'Delete your account?
   if(!v)return;if(v.c.trim()!==state.name)return toast('The username didn\'t match');
   await wipeAccount()}
 async function wipeAccount(){
-  try{await ACC.db.doc('players/'+ACC.id).delete();await ACC.db.doc('chat/'+ACC.id).delete();const u=ACC.db.doc('usernames/'+state.name.toLowerCase());const us=await u.get();if(us.exists&&us.data().owner===ACC.id)await u.delete();
+  try{await ACC.db.doc('players/'+ACC.id).delete();await ACC.db.doc('chat/'+ACC.id).delete();for(const id of Object.keys(DM.convos))await ACC.db.doc('dm/'+id).delete().catch(()=>{});const u=ACC.db.doc('usernames/'+state.name.toLowerCase());const us=await u.get();if(us.exists&&us.data().owner===ACC.id)await u.delete();
     try{await ACC.db.doc('reports/'+ACC.id).delete()}catch(e){}
     ['state','draft','recentModels'].forEach(k=>{try{localStorage.removeItem('blokburst_v2_'+k)}catch(e){}});
     if(window.BB_SITE){await BB_SITE.deleteLogin();return BB_SITE.signOut()}
@@ -3931,6 +4208,8 @@ function renderSettings(){
     <div class="set-row"><div class="lbl">Reduce motion<small>Turns off animations and auto-rotation</small></div>${seg('motion',[['auto','Automatic'],['reduced','On'],['full','Off']],PREFS.motion)}</div>
     <div class="set-row"><div class="lbl">High contrast<small>Stronger borders and text</small></div>${seg('contrast',[[false,'Off'],[true,'On']],PREFS.contrast)}</div></div>
    <div class="set-card"><h3>Controls</h3>
+    ${window.BB_INSTALL&&BB_INSTALL.mode()!=='installed'?`<div class="set-row"><div class="lbl">Install Blokburst as an app<div style="color:var(--faint);font-size:12.5px;font-weight:400">Opens in its own window from your home screen or desktop, with no browser bars.</div></div><button class="btn btn-secondary" id="installBtn" style="height:36px">Install app</button></div>`:''}
+    ${window.BB_SITE?`<div class="set-row"><div class="lbl">Voice chat volume</div><input type="range" min="0" max="100" step="5" value="${PREFS.voice??80}" id="prefVoice" style="accent-color:var(--accent);width:200px" aria-label="Voice chat volume"></div>`:''}
     <div class="set-row"><div class="lbl">Sound effects volume</div><input type="range" min="0" max="1" step=".05" value="${PREFS.sfx==null?.6:PREFS.sfx}" id="prefSfx" style="accent-color:var(--accent);width:200px" aria-label="Sound effects volume"></div>
     <div class="set-row"><div class="lbl">Camera sensitivity</div><input type="range" min=".3" max="2.5" step=".1" value="${PREFS.sens}" id="prefSens" style="accent-color:var(--accent);width:200px" aria-label="Camera sensitivity"></div>
     <div class="set-row"><div class="lbl">Invert camera up/down</div>${seg('invert',[[false,'Off'],[true,'On']],PREFS.invert)}</div>
@@ -3958,6 +4237,11 @@ function renderSettings(){
   el.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{PREFS.accent=b.dataset.acc;applyPrefs();renderSettings()});
   $('#prefSens').onchange=e=>{PREFS.sens=+e.target.value;applyPrefs()};
   $('#prefSfx').onchange=e=>{PREFS.sfx=+e.target.value;applyPrefs();sfx('click')};
+  if($('#installBtn'))$('#installBtn').onclick=async()=>{const m=BB_INSTALL.mode();
+    if(m==='prompt'){if(await BB_INSTALL.install())toast('Blokburst is installed')}
+    else if(m==='ios')dialog({title:'Install on iPhone or iPad',text:'In Safari, tap the Share button at the bottom of the screen, then choose Add to Home Screen. Blokburst will appear with your other apps.',ok:'Got it',cancel:''});
+    else dialog({title:'Install Blokburst',text:'Open your browser menu and choose Install Blokburst (or Add to Home screen). In Chrome and Edge, there is also an install button at the right end of the address bar.',ok:'Got it',cancel:''})};
+  if($('#prefVoice'))$('#prefVoice').onchange=e=>{PREFS.voice=+e.target.value;applyPrefs();vcApplyVolumes()};
   $('#setKeys').onclick=showGameKeys;
   const q=id=>$('#'+id);
   if(q('privSeg'))q('privSeg').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{state.privacy=b.dataset.v;save();renderSettings()});
@@ -3995,6 +4279,7 @@ function chatStart(){
     if(!CHAT.mine)CHAT.mine=m[ACC.id]?{...m[ACC.id],msgs:[...(m[ACC.id].msgs||[])]}:{username:state.name,msgs:[]};
     renderChat();modRefresh();
   },()=>{}));
+  DM.convos={};DM.ready=false;DM.open=null;dmStart();
   CHAT.unsubs.push(ACC.db.doc('mod/auto').onSnapshot(s=>{const d=s.exists?s.data():{};
     for(const k of ['hidden','muted','cleared'])AUTO[k]=d[k]&&typeof d[k]==='object'?d[k]:{};AUTO.log=Array.isArray(d.log)?d.log:[];
     amSchedule();renderChat();modRefresh();ACC.version++;if(currentView==='discover'&&!G&&!typing())renderRows($('#searchBox').value)},()=>{}));
@@ -4013,6 +4298,7 @@ function chatStart(){
     },()=>{}));
     CHAT.unsubs.push(ACC.db.doc('mod/log').onSnapshot(s=>{MV.log=s.exists&&Array.isArray(s.data().entries)?s.data().entries:[];modRefresh()},()=>{}));
     CHAT.unsubs.push(ACC.db.doc('mod/cases').onSnapshot(s=>{MV.cases=s.exists&&s.data().cases&&typeof s.data().cases==='object'?s.data().cases:{};modRefresh()},()=>{}));
+    CHAT.unsubs.push(ACC.db.doc('sec/events').onSnapshot(s=>{MV.security=s.exists&&Array.isArray(s.data().events)?s.data().events:[];secAlert();modRefresh()},()=>{}));
     CHAT.unsubs.push(ACC.db.doc('mod/notes').onSnapshot(s=>{MV.notes=s.exists&&s.data().notes&&typeof s.data().notes==='object'?s.data().notes:{};modRefresh()},()=>{}));
   }
 }
@@ -4075,7 +4361,7 @@ addEventListener('keydown',e=>{if(e.key==='/'&&!typing()&&isAcct()&&!MOD.suspend
 /* ================= reports ================= */
 const REASONS=['Swearing, bullying or harassment','Inappropriate or adult content','Scam, spam or advertising','Asking for or sharing personal info','Cheating or exploiting','Inappropriate name or avatar','Illegal content or someone in danger','Something else'];
 let RP=null;
-const KIND_LABEL={message:'Chat message',world:'Experience',player:'Player',comment:'Comment',asset:'Model',group:'Group',post:'Group post',appeal:'Appeal',feedback:'Feedback',legal:'Concern'};
+const KIND_LABEL={message:'Chat message',world:'Experience',player:'Player',comment:'Comment',asset:'Model',group:'Group',post:'Group post',appeal:'Appeal',feedback:'Feedback',legal:'Concern',dm:'Private message',voice:'Party or voice chat'};
 function openReport(t){
   if(!isAcct())return;if(t.uid===ACC.id)return toast('You can\'t report yourself');
   RP={...t,reason:null};
@@ -4102,8 +4388,16 @@ $('#rpSend').onclick=async()=>{
 };
 
 /* ================= moderation ================= */
-const MV={tab:'reports',filter:'open',q:'',reports:[],log:[],cases:{},notes:{},open:null,content:'worlds'};
+const MV={tab:'reports',filter:'open',q:'',reports:[],log:[],cases:{},notes:{},open:null,content:'worlds',security:[],secToast:new Set()};
 const ago=ts=>{const s=(Date.now()-ts)/1000;if(s<0)return 'soon';return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':s<86400*30?Math.floor(s/86400)+'d ago':new Date(ts).toLocaleDateString()};
+const SEC_KINDS={honeypot:'Honeypot triggered (likely a bot)',bad_signup:'Blocked sign-up attempt',rate:'Rate limit hit',other:'Security event'};
+const secSeen=()=>{try{return +localStorage.getItem('bb_sec_seen_'+ACC.id)||0}catch(e){return 0}};
+function secUnseen(){const sn=secSeen();return MV.security.filter(e=>e&&+e.at>sn).length}
+function secMarkSeen(){const l=MV.security[0];if(l&&l.at){try{localStorage.setItem('bb_sec_seen_'+ACC.id,String(l.at))}catch(e){}}}
+// Alert the owner in-app when something new trips a honeypot or security check.
+function secAlert(){if(!ACC.isAdmin)return;const sn=secSeen();
+  for(const e of MV.security){if(!e||+e.at<=sn||MV.secToast.has(e.at))continue;MV.secToast.add(e.at);
+    if(!(currentView==='mod'&&MV.tab==='security'))toast('Security alert: '+(SEC_KINDS[e.kind]||'event'));}}
 function modStateDoc(){return {muted:MOD.muted,banned:MOD.banned,suspended:MOD.suspended,words:MOD.words,warnings:MOD.warnings,featured:MOD.featured,verified:MOD.verified,staff:MOD.staff,review:MOD.review,approved:MOD.approved,rejected:MOD.rejected,auto:MOD.auto||{}}}
 const writeModState=patch=>ACC.db.doc('mod/state').set({...modStateDoc(),...patch});
 async function addLog(text,target){if(!ACC.isAdmin)return;const entries=[{by:state.name,text:String(text).slice(0,240),target:target||'',at:Date.now()},...MV.log].slice(0,300);try{await ACC.db.doc('mod/log').set({entries})}catch(e){}}
@@ -4243,7 +4537,7 @@ function renderModView(){
   const online=players.filter(([u])=>presence(u)!=='off').length;
   $('#modStats').innerHTML=[[reports.length,'Open reports',reports.length>0],[appeals.length,'Appeals',appeals.length>0],[players.length,'Players'],[online,'Online now'],[worlds.length,'Experiences'],[msgs24,'Chat messages today'],[sanctions,'Active sanctions']]
     .map(([v,l,al])=>`<div class="mstat${al?' alert':''}"><b>${v}</b><small>${l}</small></div>`).join('');
-  const tabs=[['reports',`Reports${reports.length?' ('+reports.length+')':''}`],['appeals',`Appeals${appeals.length?' ('+appeals.length+')':''}`],['players','Players'],['content','Content'],['chat','Chat log'],['feedback',`Feedback${feedback.length?' ('+feedback.length+')':''}`],['words','Filter'],['auto',`AutoMod${Object.keys(AUTO.hidden).length+Object.values(AUTO.muted).filter(m=>+m.until>now).length?' ('+(Object.keys(AUTO.hidden).length+Object.values(AUTO.muted).filter(m=>+m.until>now).length)+')':''}`],['review',`Review${worlds.filter(w=>w.review==='pending').length?' ('+worlds.filter(w=>w.review==='pending').length+')':''}`],['staff','Staff & log'],['test','Test accounts']];
+  const tabs=[['reports',`Reports${reports.length?' ('+reports.length+')':''}`],['appeals',`Appeals${appeals.length?' ('+appeals.length+')':''}`],['players','Players'],['content','Content'],['chat','Chat log'],['feedback',`Feedback${feedback.length?' ('+feedback.length+')':''}`],['words','Filter'],['security',`Security${secUnseen()?' ('+secUnseen()+')':''}`],['auto',`AutoMod${Object.keys(AUTO.hidden).length+Object.values(AUTO.muted).filter(m=>+m.until>now).length?' ('+(Object.keys(AUTO.hidden).length+Object.values(AUTO.muted).filter(m=>+m.until>now).length)+')':''}`],['review',`Review${worlds.filter(w=>w.review==='pending').length?' ('+worlds.filter(w=>w.review==='pending').length+')':''}`],['staff','Staff & log'],['test','Test accounts']];
   $('#modTabs').innerHTML=tabs.map(([k,l])=>`<button class="${MV.tab===k?'active':''}" data-mt="${k}">${l}</button>`).join('');
   $('#modTabs').querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{MV.tab=b.dataset.mt;renderModView()});
   const v=$('#modView');
@@ -4367,6 +4661,12 @@ function renderModView(){
         if(why!=null&&await removeWorld(h.uid,id,h.title,why)){const hidden={...AUTO.hidden};delete hidden[id];await writeAuto({hidden,cleared:{...AUTO.cleared,['w:'+id]:Date.now()}})}}
       else if(a==='lift'){const m=AUTO.muted[uid];const muted={...AUTO.muted};delete muted[uid];
         await writeAuto({muted,cleared:{...AUTO.cleared,['u:'+uid]:Date.now()}});await addLog(`lifted an AutoMod mute on @${m.username}`,uid);toast('Mute lifted')}}catch(e){toast('Couldn\'t do that. Try again.')}});
+  }else if(MV.tab==='security'){
+    secMarkSeen();const evs=MV.security;
+    v.innerHTML=`<div class="mod-card"><div class="label">Security log</div>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:10px">Honeypots on the sign-up and log-in pages, and other security checks, report here. A honeypot is a hidden field real people never see; when something fills it in, it's almost always a bot, and that attempt is blocked and recorded here. Nothing a normal player does appears here.</p>
+      <div class="ptable">${evs.length?evs.slice(0,200).map(e=>`<div class="modlog-row"><b>${esc(SEC_KINDS[e.kind]||'Event')}</b>${e.detail?' · '+esc(String(e.detail)):''} · ${ago(+e.at||now)}</div>`).join(''):'<div class="modlog-row">No security events. That\'s good.</div>'}</div>
+      <p style="color:var(--faint);font-size:12.5px;margin-top:10px">You get an in-app alert here when something new trips. To also get these by email, set up an email sender (ask me to add one).</p></div>`;
   }else if(MV.tab==='words'){
     v.innerHTML=`<div class="mod-card"><div class="label">Extra blocked words</div><p style="color:var(--muted);font-size:13px;margin-bottom:10px">Comma-separated. They're hidden in chat, comments, usernames, profiles and experience names, on top of the built-in filter (swearing, slurs, links, emails, phone numbers and other apps). Spam is also blocked: rapid messages, repeats and long runs of the same letter or capitals.</p>
       <textarea id="modWords" style="width:100%;min-height:110px;padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;resize:vertical;outline:none">${esc(MOD.words.join(', '))}</textarea>
