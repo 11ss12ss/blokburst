@@ -38,6 +38,8 @@
     if (error) { busy(btn, false); show(msg, friendly(error)) }
   }
   window.BBAuth = { sb, $, show, hide, busy, friendly, strength, pwToggle, setupNotice, age, ageBlocked, fillBirth, next, google, AGE_KEY, MIN_AGE, googleOn: !!C.GOOGLE_LOGIN };
-  // Already signed in? Skip straight to the game (not on the reset page).
-  if (sb && !document.body.dataset.stay) sb.auth.getSession().then(({ data }) => { if (data.session) location.replace(next()) });
+  async function needsCode() { try { const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); return !!(data && data.nextLevel === 'aal2' && data.currentLevel !== 'aal2') } catch (e) { return false } }
+  window.BBAuth.needsCode = needsCode;
+  // Already signed in? Skip straight to the game (not on the reset page), unless a two-factor code is still needed.
+  if (sb && !document.body.dataset.stay) sb.auth.getSession().then(async ({ data }) => { if (!data.session) return; if (await needsCode()) { window.BB_NEED_CODE = true; if (window.BBShowCode) window.BBShowCode(); return } location.replace(next()) });
 })();

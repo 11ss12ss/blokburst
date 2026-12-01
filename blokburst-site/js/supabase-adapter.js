@@ -23,6 +23,8 @@
       if (ev === 'SIGNED_OUT') location.replace('/login');
     });
     if (!session) { location.replace('/login?next=' + encodeURIComponent(location.pathname + location.hash)); return null }
+    // Two-factor sign-in: a password-only session is not enough when the player turned it on.
+    try { const { data: lv } = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); if (lv && lv.nextLevel === 'aal2' && lv.currentLevel !== 'aal2') { location.replace('/login?mfa=1&next=' + encodeURIComponent(location.pathname + location.hash)); return null } } catch (e) { }
     return session;
   })();
   const uid = () => session && session.user && session.user.id;
@@ -34,6 +36,14 @@
     get email() { return session && session.user && session.user.email || '' },
     get ageOk() { return !!(meta().age_ok || ageLocal) },
     async signOut() { try { await sb.auth.signOut() } catch (e) {} location.replace('/login') },
+    async leaveProject(path) { const { error } = await sb.rpc('leave_project', { p: path }); if (error) throw error; return true },
+    async mfaStatus() { try { const { data } = await sb.auth.mfa.listFactors(); const f = (data && data.totp || []).find(x => x.status === 'verified'); return f ? { on: true, id: f.id } : { on: false } } catch (e) { return { on: false, error: true } } },
+    async mfaEnroll() {
+      try { const { data: old } = await sb.auth.mfa.listFactors(); for (const f of (old && old.all || [])) if (f.status !== 'verified') await sb.auth.mfa.unenroll({ factorId: f.id }) } catch (e) { }
+      const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Blokburst ' + Date.now().toString(36) });
+      if (error) throw error; return { id: data.id, qr: data.totp.qr_code, secret: data.totp.secret } },
+    async mfaVerify(factorId, code) { const { error } = await sb.auth.mfa.challengeAndVerify({ factorId, code: String(code).replace(/\D/g, '') }); if (error) throw error; return true },
+    async mfaOff(factorId) { const { error } = await sb.auth.mfa.unenroll({ factorId }); if (error) throw error; return true },
     async deleteLogin() { try { const r = await sb.functions.invoke('delete-account', { method: 'POST' }); return !r.error } catch (e) { return false } }
   };
 
@@ -101,8 +111,11 @@
       async get() { await ready; return snap(path, await fetchDoc(path)) },
       async set(d) {
         await ready;
-        const { error } = await sb.from('docs').upsert({ path, data: d }, { onConflict: 'path' });
-        if (error) throw err(error); local(path, d);
+        // Update first (works for shared docs like team projects), insert only when the doc is new.
+        const up = await sb.from('docs').update({ data: d }, { count: 'exact' }).eq('path', path);
+        if (up.error) throw err(up.error);
+        if (!up.count) { const ins = await sb.from('docs').insert({ path, data: d }); if (ins.error) throw err(ins.error) }
+        local(path, d);
       },
       async update(d) {
         await ready; const cur = await fetchDoc(path); if (cur === undefined) throw err({ code: 'not-found', message: 'Document does not exist' });
@@ -144,6 +157,12 @@
   const myPeer = Math.random().toString(36).slice(2, 10);
   const leaving = new Map(); // room name -> promise that resolves when the old channel is gone
   const RT = window.BB_RT = { rooms: {}, last: '' };
+  // Ping: how long a tiny request to the database takes, measured every 5 seconds while a game is open.
+  setInterval(async () => {
+    if (!sb || !session || document.hidden || !Object.values(RT.rooms).includes('connected')) return;
+    const t0 = performance.now();
+    try { await sb.from('docs').select('path').eq('path', 'mod/state').limit(1); RT.ping = Math.round(performance.now() - t0) } catch (e) { }
+  }, 5000);
   function makeRoom(name, throttle, fast) {
     let ch = null, joined = false, closed = false, state = {}, lastSent = 0, timer = null, retryT = null, subs = new Set(), peers = new Map(), tries = 0;
     const latest = new Map(); // peer -> newest position data from broadcast

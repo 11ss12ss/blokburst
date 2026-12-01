@@ -83,7 +83,7 @@ declare old_bloks numeric; new_bloks numeric; staff boolean := coalesce(public.i
 begin
   new.coll := split_part(new.path, '/', 1);
   new.doc_id := split_part(new.path, '/', 2);
-  if new.coll not in ('players','usernames','chat','mod','reports') then
+  if new.coll not in ('players','usernames','chat','mod','reports','projects') then
     raise exception 'Unknown collection %', new.coll using errcode = '42501';
   end if;
   if pg_column_size(new.data) > 1048576 then
@@ -124,6 +124,24 @@ begin
     if new.coll = 'reports' and jsonb_array_length(coalesce(new.data->'items','[]'::jsonb)) > 30 then
       raise exception 'Too many reports' using errcode = '42501';
     end if;
+    -- Team projects: teammates can edit the project, but only the owner can change who is on the team.
+    if new.coll = 'projects' then
+      if tg_op = 'INSERT' and new.data->>'owner' is distinct from me then
+        raise exception 'You can only create your own projects' using errcode = '42501';
+      end if;
+      if tg_op = 'UPDATE' and old.data->>'owner' is distinct from me then
+        if new.data->>'owner' is distinct from old.data->>'owner' then
+          raise exception 'Only the owner can change the owner' using errcode = '42501';
+        end if;
+        -- A teammate may only remove themselves from the team.
+        if not (new.data->'editors' = old.data->'editors' or new.data->'editors' = (old.data->'editors') - me) then
+          raise exception 'Only the owner can change the team' using errcode = '42501';
+        end if;
+      end if;
+      if jsonb_typeof(coalesce(new.data->'editors','{}'::jsonb)) <> 'object' or (select count(*) from jsonb_object_keys(coalesce(new.data->'editors','{}'::jsonb))) > 8 then
+        raise exception 'A team can have up to 8 builders' using errcode = '42501';
+      end if;
+    end if;
   end if;
   return new;
 end $$;
@@ -137,6 +155,7 @@ drop policy if exists "read docs" on public.docs;
 create policy "read docs" on public.docs for select to authenticated using (
   coll in ('players','usernames','chat','mod')
   or (coll = 'reports' and (doc_id = auth.uid()::text or public.is_staff()))
+  or (coll = 'projects' and (data->>'owner' = auth.uid()::text or coalesce(data->'editors','{}'::jsonb) ? auth.uid()::text or public.is_staff()))
 );
 
 drop policy if exists "create docs" on public.docs;
@@ -144,6 +163,7 @@ create policy "create docs" on public.docs for insert to authenticated with chec
   public.is_staff()
   or (coll in ('players','chat','reports') and doc_id = auth.uid()::text)
   or (coll = 'usernames' and data->>'owner' = auth.uid()::text)
+  or (coll = 'projects' and data->>'owner' = auth.uid()::text)
 );
 
 drop policy if exists "change docs" on public.docs;
@@ -151,10 +171,12 @@ create policy "change docs" on public.docs for update to authenticated using (
   public.is_staff()
   or (coll in ('players','chat','reports') and doc_id = auth.uid()::text)
   or (coll = 'usernames' and data->>'owner' = auth.uid()::text)
+  or (coll = 'projects' and (data->>'owner' = auth.uid()::text or coalesce(data->'editors','{}'::jsonb) ? auth.uid()::text))
 ) with check (
   public.is_staff()
   or (coll in ('players','chat','reports') and doc_id = auth.uid()::text)
   or (coll = 'usernames' and data->>'owner' = auth.uid()::text)
+  or (coll = 'projects')
 );
 
 drop policy if exists "delete docs" on public.docs;
@@ -162,7 +184,29 @@ create policy "delete docs" on public.docs for delete to authenticated using (
   public.is_staff()
   or (coll in ('players','chat','reports') and doc_id = auth.uid()::text)
   or (coll = 'usernames' and data->>'owner' = auth.uid()::text)
+  or (coll = 'projects' and data->>'owner' = auth.uid()::text)
 );
+
+-- Lets a teammate remove themselves from a team project.
+create or replace function public.leave_project(p text) returns void
+language sql security definer set search_path = public as $$
+  update public.docs set data = jsonb_set(data, '{editors}', coalesce(data->'editors','{}'::jsonb) - auth.uid()::text)
+  where path = p and coll = 'projects' and coalesce(data->'editors','{}'::jsonb) ? auth.uid()::text;
+$$;
+grant execute on function public.leave_project(text) to authenticated;
+
+-- ---------- Two-factor sign-in ----------
+-- Players who turned on two-factor sign-in must have used their code (aal2) to change anything.
+drop policy if exists "two factor when enabled" on public.docs;
+create policy "two factor when enabled" on public.docs as restrictive for all to authenticated
+  using (
+    array[auth.jwt()->>'aal'] <@ (
+      select case when count(id) > 0 then array['aal2'] else array['aal1','aal2'] end
+      from auth.mfa_factors where user_id = auth.uid() and status = 'verified'))
+  with check (
+    array[auth.jwt()->>'aal'] <@ (
+      select case when count(id) > 0 then array['aal2'] else array['aal1','aal2'] end
+      from auth.mfa_factors where user_id = auth.uid() and status = 'verified'));
 
 grant select, insert, update, delete on public.docs to authenticated;
 grant select, insert, update, delete on public.staff to authenticated;

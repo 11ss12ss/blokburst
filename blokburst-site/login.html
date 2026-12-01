@@ -35,6 +35,16 @@
         <div id="googleWrap" hidden><div class="or">or</div><button class="btn btn-ghost" id="googleBtn" type="button">Continue with Google</button></div>
         <p class="alt">New to Blokburst? <a href="/signup">Create an account</a></p>
       </section>
+      <section id="codeView" hidden>
+        <h2>Enter your code</h2>
+        <p class="sub">Open your authenticator app and type the 6-digit code for Blokburst.</p>
+        <div class="msg" id="cmsg" role="alert"></div>
+        <form id="codeForm" novalidate>
+          <div class="field"><label class="label" for="code">6-digit code</label><input class="input" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" style="letter-spacing:.3em;font-size:20px;text-align:center"></div>
+          <button class="btn btn-primary" id="codeBtn">Verify</button>
+        </form>
+        <p class="alt"><a href="#" id="codeOut">Use a different account</a></p>
+      </section>
       <section id="forgotView" hidden>
         <h2>Reset your password</h2>
         <p class="sub">Enter your account email and we'll send you a link to choose a new password.</p>
@@ -67,7 +77,17 @@ if(!A.setupNotice()){
       if(f==='confirm'){A.show(m,'Please confirm your email first. Check your inbox for the link. <button type="button" id="resend">Send it again</button>');
         $('#resend').onclick=async()=>{const r=await A.sb.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin+'/login?confirmed=1'}});A.show(m,r.error?A.friendly(r.error):'Sent. Check your inbox (and spam folder).',r.error?'err':'ok')};return}
       return A.show(m,f)}
+    if(await A.needsCode()){A.busy(b,false);return showCode()}
     location.replace(A.next())};
+  function showCode(){$('#loginView').hidden=true;$('#forgotView').hidden=true;$('#codeView').hidden=false;setTimeout(()=>$('#code').focus(),30)}
+  window.BBShowCode=showCode;if(window.BB_NEED_CODE)showCode();
+  $('#codeForm').onsubmit=async e=>{e.preventDefault();const m=$('#cmsg');A.hide(m);const code=$('#code').value.replace(/\D/g,'');
+    if(code.length!==6)return A.show(m,'Enter the 6 digits from your app.');
+    const b=$('#codeBtn');A.busy(b,true,'Checking');
+    try{const {data}=await A.sb.auth.mfa.listFactors();const f=(data&&data.totp||[]).find(x=>x.status==='verified');if(!f)throw new Error('No authenticator is set up');
+      const {error}=await A.sb.auth.mfa.challengeAndVerify({factorId:f.id,code});if(error)throw error;location.replace(A.next())}
+    catch(err){A.busy(b,false);A.show(m,/invalid|expired|code/i.test(String(err&&err.message))?'That code didn\'t work. Codes change every 30 seconds, so try the newest one.':A.friendly(err))}};
+  $('#codeOut').onclick=async e=>{e.preventDefault();await A.sb.auth.signOut();location.replace('/login')};
   $('#googleBtn').onclick=()=>A.google($('#googleBtn'),$('#msg'));
   $('#forgotLink').onclick=e=>{e.preventDefault();$('#loginView').hidden=true;$('#forgotView').hidden=false;$('#femail').value=$('#email').value;$('#femail').focus()};
   $('#backLink').onclick=e=>{e.preventDefault();$('#forgotView').hidden=true;$('#loginView').hidden=false};
