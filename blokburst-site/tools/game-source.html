@@ -867,7 +867,7 @@ kbd{font:12px ui-monospace,Menlo,monospace;background:var(--surface2);border:1px
       <div class="hero-content">
         <div class="eyebrow">Build · Play · Share</div>
         <h1>Build anything.<br>Play everything.</h1>
-        <p>Every experience here is made by players. Start from a template, build with blocks and Lua, and publish it for everyone.</p>
+        <p>Every experience here is made by players. Start from a template, build with parts and Lua, and publish it for everyone.</p>
         <button class="btn btn-primary" id="heroCreate">Start creating</button>
         <button class="btn btn-secondary" id="heroPlay">Explore</button>
       </div>
@@ -1278,7 +1278,7 @@ const tutVisible=el=>{if(!el)return false;const r=el.getBoundingClientRect();ret
 function tourSteps(){const t=TOUCH;return [
   {c:true,h:`Welcome to Blokburst, @${esc(state.name)}`,p:'Blokburst is a free place to play games made by other players, and to build and share your own. Want a quick tour? It takes about 30 seconds.',ok:'Start the tour',skip:'Skip'},
   {sel:'.tab[data-view="discover"]',h:'Play',p:`Home is where you find experiences. ${t?'Tap':'Click'} any card to see details and play.`},
-  {sel:'.tab[data-view="create"]',h:'Build',p:'Create opens the builder. Start from a template, place blocks, add Lua scripts, then publish for everyone.'},
+  {sel:'.tab[data-view="create"]',h:'Build',p:'Create opens the builder. Start from a template, place parts, add Lua scripts, then publish for everyone.'},
   {sel:'.tab[data-view="avatar"]',h:'Your avatar',p:'Change your look here. Some items cost Bloks.'},
   {sel:'.wallet',h:'Bloks',p:'Bloks are free. You earn them by clearing courses and collecting stars. They can never be bought with real money.'},
   {sel:'.tab[data-view="social"]',h:'Friends and groups',p:'Add friends, join groups and see who is online.'},
@@ -1338,7 +1338,7 @@ function gameTipsStart(){if(!isAcct()||acting()||tutDone('game'))return;
     if(ok){i++;if(i>=tips.length)return finish();if(tips[i][0]==='look'){start.yaw=g.yaw;start.pitch=g.pitch;start.dist=g.dist}el.classList.add('ok');setTimeout(()=>el.classList.remove('ok'),300);draw()}},200);
 }
 // builder: a small checklist that ticks itself off
-const BUILD_TASKS=[['place','Place a block',()=>TOUCH?'Tap the ground':'Click the ground'],['turn','Turn the camera',()=>TOUCH?'Drag with one finger':'Hold the right mouse button and drag'],['zoom','Zoom in or out',()=>TOUCH?'Pinch with two fingers':'Scroll the mouse wheel'],['test','Test your experience',()=>'Press Play in the toolbar'],['publish','Publish it',()=>'Press Publish when you\'re happy']];
+const BUILD_TASKS=[['place','Place a part',()=>TOUCH?'Tap the ground':'Click the ground'],['turn','Turn the camera',()=>TOUCH?'Drag with one finger':'Hold the right mouse button and drag'],['zoom','Zoom in or out',()=>TOUCH?'Pinch with two fingers':'Scroll the mouse wheel'],['test','Test your experience',()=>'Press Play in the toolbar'],['publish','Publish it',()=>'Press Publish when you\'re happy']];
 let BTUT=null;
 function buildTipsStart(){if(!isAcct()||acting()||tutDone('build')||BTUT||!B.R)return;
   const done=new Set(Object.keys((state.tut||{}).bt||{}));const base={n:B.blocks.size,yaw:B.yaw,dist:B.dist};
@@ -1358,7 +1358,7 @@ function uidByName(name){name=String(name||'').replace(/^@/,'').trim().toLowerCa
 function teamStatus(){const el=$('#projState');if(!el||!TEAM.doc)return;const n=Object.keys(TEAM.doc.editors||{}).length;el.textContent=`Team project · ${isTeamOwner()?'you own it':'owned by @'+(TEAM.doc.ownerName||'player')} · ${n+1} builders`}
 async function teamPush(){if(!TEAM.id||TEAM.applying)return;const pd=projectData();if(!isTeamOwner())pd.editingId=TEAM.doc.p&&TEAM.doc.p.editingId||null;
   const doc={...TEAM.doc,title:(pd.name||'Untitled experience').slice(0,40),p:pd,updated:Date.now(),by:state.name,byId:ACC.id};
-  if(JSON.stringify(doc).length>900000)return toast('This team project is too big to sync. Remove some blocks.');
+  if(JSON.stringify(doc).length>900000)return toast('This team project is too big to sync. Remove some parts.');
   try{await teamRef(TEAM.id).set(doc);TEAM.doc=doc;TEAM.lastPush=doc.updated}catch(e){toast('Couldn\'t save the team project. You may have been removed from it.')}}
 function teamQueue(){if(!TEAM.id||TEAM.applying)return;clearTimeout(TEAM.pushT);TEAM.pushT=setTimeout(teamPush,2500)}
 function teamWatch(){if(TEAM.unsub){try{TEAM.unsub()}catch(e){}TEAM.unsub=null}if(!TEAM.id)return;
@@ -1559,7 +1559,7 @@ function renderExplorer(force){
   if(sig===EXP_SIG&&!force)return;EXP_SIG=sig;
   const n=[...counts.values()].reduce((a,b)=>a+b,0);
   const node=(id,label,meta,kids,extra='')=>{const open=EXP_OPEN.has(id);return `<div class="tn" role="treeitem" aria-expanded="${kids?open:''}"><button class="tn-row" data-tn="${id}" ${extra}><span class="tn-caret">${kids?(open?'▾':'▸'):''}</span><span class="tn-ic ic-${id.split(':')[0]}"></span><span class="tn-l">${label}</span>${meta!=null?`<span class="tn-m">${meta}</span>`:''}</button>${kids&&open?`<div class="tn-kids" role="group">${kids}</div>`:''}</div>`};
-  const typeKids=[...counts].sort((a,b)=>b[1]-a[1]).map(([t,c])=>node('type:'+t,esc(BT[t].n),c.toLocaleString(),null,`title="Select all ${esc(BT[t].n)} blocks" style="--tc:${BT[t].c}"`)).join('')||'<div class="tn-empty">No blocks yet</div>';
+  const typeKids=[...counts].sort((a,b)=>b[1]-a[1]).map(([t,c])=>node('type:'+t,esc(BT[t].n),c.toLocaleString(),null,`title="Select all ${esc(BT[t].n)} parts" style="--tc:${BT[t].c}"`)).join('')||'<div class="tn-empty">No parts yet</div>';
   const groupKids=[...groups].map(([g,c])=>node('group:'+g,esc(g),c,null,'title="Select this group"')).join('');
   const scriptKids=B.scripts.map((x,i)=>node('script:'+i,esc(x.n),i===B.tab?'open':null,null,'title="Open this script"')).join('');
   el.innerHTML=node('ws','Workspace',null,
@@ -1584,7 +1584,7 @@ $('#dockToggle').onclick=()=>{const d=$('#stDock');const c=d.classList.toggle('c
 function replayTutorial(){state.tut={};save();if(BTUT)BTUT.stop();show('discover');startTour()}
 
 /* ================= legal, age check, concerns ================= */
-const TOS_V=1,LEGAL_DATE='December 1, 2026',MIN_AGE=13,AGE_KEY='blokburst_age_block';
+const TOS_V=1,LEGAL_DATE='December 2, 2026',MIN_AGE=13,AGE_KEY='blokburst_age_block';
 const LEGAL_CONTACT=(typeof window!=='undefined'&&window.BB_CONFIG&&window.BB_CONFIG.LEGAL_CONTACT)||'';
 const LEGAL_MAIL=LEGAL_CONTACT?('<a href="mailto:'+LEGAL_CONTACT+'">'+LEGAL_CONTACT+'</a>'):'';
 const LEGAL_REACH=LEGAL_CONTACT?('email '+LEGAL_MAIL+', or use <b>Report a concern</b> under Safety'):'use <b>Report a concern</b> under Safety';
@@ -1623,13 +1623,14 @@ terms:{t:'Terms of Service',h:`
 <p>These Terms and the Privacy Policy are the whole agreement between you and us about Blokburst. If any part is found unenforceable, the rest still applies. If we don't enforce a part of these Terms right away, that isn't giving up our right to do so later.</p>`},
 privacy:{t:'Privacy Policy',h:`
 <p class="lg-date">Effective ${LEGAL_DATE}</p>
-<p>This policy explains what Blokburst collects, why, who can see it and the choices you have. Blokburst has no ads, doesn't sell or share your data for advertising, and doesn't use tracking or analytics tools.</p>
+<p>This policy explains what Blokburst collects, why, who can see it and the choices you have. Blokburst has no ads and doesn't sell or share your data for advertising. On the website we use Google Analytics to understand how the site is used so we can make it better; see Cookies and analytics below.</p>
 <h4>What we collect</h4>
 <ul>
 <li><b>Account:</b> your username, an internal account ID from the sign-in you used to open Blokburst, and when you joined. We don't collect your real name, email address, phone number or location.</li>
 <li><b>Age check:</b> when you sign up we ask for your birth month and year only to check you are ${MIN_AGE} or older. We don't store your birth date. We store only that you passed the check and when you accepted these policies. If you don't pass, your browser remembers that so the check can't be retried.</li>
 <li><b>What you make and do:</b> your avatar, Bloks, experiences, models, groups, posts, comments, likes, favorites, friends, follows, blocked players, profile text, game records and settings.</li>
 <li><b>Chat:</b> your 25 most recent chat messages. Chat is public to other players and is checked by an automatic filter.</li>
+<li><b>Usage (website only):</b> basic, non-identifying analytics through Google Analytics, such as the pages you visit, roughly where in the world you are (from your network address, which Google does not store), your device and browser type, and how you move through the site. We use this only to see what's working and what to improve.</li>
 <li><b>Parties:</b> which friends you invited to a party or joined, and which game the party leader is playing, so the party can join together. Other players can see this.</li>
 <li><b>Voice chat (website only):</b> voice goes directly between the devices of the friends in your party and is never recorded or stored by us. Voice is off until you choose to join it. Because it connects devices directly, party members could see each other's internet (IP) address. Moderators can't listen to voice chat, so use Report and Mute if someone breaks the rules.</li>
 <li><b>Private messages (website only):</b> messages you send to friends, up to the last 100 per conversation. Only you and that friend can read them. They pass through the same automatic filter, and moderators can read a conversation only when a message in it is reported or to keep someone safe.</li>
@@ -1657,8 +1658,8 @@ privacy:{t:'Privacy Policy',h:`
 <p>Blokburst is not for children under ${MIN_AGE}, and we don't knowingly collect their information. If we learn that an account belongs to a child under ${MIN_AGE}, we delete it. Parents who believe their child has an account can contact us through Report a concern.</p>
 <h4>Where your data is handled</h4>
 <p>Our hosting and sign-in providers may store and process data on servers in the United States and other countries. By using Blokburst you understand your data may be handled in a country with different data-protection laws from your own. Our providers use standard safeguards to protect it.</p>
-<h4>Cookies and local storage</h4>
-<p>Blokburst doesn't use advertising or tracking cookies. We store a small amount of data in your own browser only to run the service: that you passed the age check, your sign-in session so you stay logged in, and your display and control settings. Clearing your browser's storage for Blokburst signs you out and resets these. On the website, our sign-in provider also sets its own essential cookies to keep you logged in.</p>
+<h4>Cookies and analytics</h4>
+<p>Blokburst doesn't use advertising cookies. We store a small amount of data in your own browser to run the service: that you passed the age check, your sign-in session so you stay logged in, and your display and control settings. Clearing your browser's storage for Blokburst signs you out and resets these. On the website, our sign-in provider also sets its own essential cookies to keep you logged in. The website also uses Google Analytics, which sets its own cookies to measure site usage; we've turned off advertising and cross-site features, so this is used only for basic analytics and not for ads. Analytics cookies load only after you agree: the first time you visit the website, a banner lets you accept or decline, and until you accept, Google Analytics runs in a limited mode that stores no cookies. You can change your choice anytime from the Cookie settings link in the website footer, opt out of Google Analytics on every site with Google's browser add-on at tools.google.com/dlpage/gaoptout, and read how Google handles this data at policies.google.com/privacy. For players in the EU and UK, this consent is the legal basis we rely on for analytics cookies.</p>
 <h4>Contact</h4>
 <p>For anything about your privacy or this policy, ${LEGAL_REACH}.</p>
 <h4>Security</h4>
@@ -1688,7 +1689,16 @@ safety:{t:'Safety and reporting',h:`
 <h4>Child safety</h4>
 <p>We remove content that sexualises or endangers children and ban the accounts involved. In the US you can also report child exploitation to the NCMEC CyberTipline at report.cybertip.org.</p>
 <h4>Staying safe</h4>
-<ul><li>Never share personal information or agree to move to another app with someone you met here.</li><li>Nobody can give you free Bloks. Offers like that are scams.</li><li>If something makes you uncomfortable, block, report and tell a trusted adult.</li></ul>`}
+<ul><li>Never share personal information or agree to move to another app with someone you met here.</li><li>Nobody can give you free Bloks. Offers like that are scams.</li><li>If something makes you uncomfortable, block, report and tell a trusted adult.</li></ul>`},
+accessibility:{t:'Accessibility',h:`
+<p>We want Blokburst to work for as many people as possible, including players who use a screen reader, keyboard navigation, screen magnification or other assistive technology.</p>
+<h4>What we aim for</h4>
+<p>Our website pages, the home page, the sign-in and account pages and these legal pages, are built to meet the Web Content Accessibility Guidelines (WCAG) 2.1 at level AA. In practice that means text alternatives for images, clear labels on every form field, readable colour contrast, a visible keyboard focus on links and buttons, and respecting your device's reduced-motion and text-size settings.</p>
+<h4>Where we still fall short</h4>
+<p>Building in the studio and playing games in 3D rely on a visual canvas and a mouse or touch, and are not yet fully usable with a screen reader or by keyboard alone. We would rather be honest about this than pretend otherwise, and we are working to improve it. If a part of Blokburst is getting in your way, tell us and we will help you find another way to do what you need.</p>
+<h4>Telling us about a problem</h4>
+<p>If you hit an accessibility barrier, or you need something in a different format, ${LEGAL_REACH}. Please describe the page or feature and what went wrong. We aim to reply within a few days and to fix problems as soon as we can.</p>
+<p class="lg-muted">This statement sets out our goals and what we are working on. It is not a promise that every page is free of problems, and we review it as the site changes.</p>`}
 };
 function showLegal(tab){
   tab=LEGAL[tab]?tab:'terms';const el=$('#legal');
@@ -2138,7 +2148,7 @@ function renderModal(){
   $('#mTags').innerHTML=c.custom?`<span class="g">${esc(c.genre)}</span>${c.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}${featured(c.id)?'<span class="g">Featured</span>':''}${c.vis!=='public'?`<span>${esc(c.vis)}</span>`:''}`:`<span class="g">${c.diff}</span><span>Classic</span>`;
   $('#mCreator').innerHTML=c.custom?`by <button class="cr" data-prof="${esc(c.owner)}">@${esc(c.creator)}</button>${c.community?' <button class="link-btn" id="mReportUser">Report player</button>':''}`:'by <b>Blokburst</b>';
   const nb=c.custom?decodeBlocks(c.blocks).length:0;const sc=c.custom?worldScripts(c).length:0;
-  $('#mDesc').textContent=c.custom?(c.desc||(goal?'Obby: reach the goal to clear it.':'A sandbox experience.'))+` · ${nb.toLocaleString()} blocks${sc?' · scripted':''}`:c.desc;
+  $('#mDesc').textContent=c.custom?(c.desc||(goal?'Obby: reach the goal to clear it.':'A sandbox experience.'))+` · ${nb.toLocaleString()} parts${sc?' · scripted':''}`:c.desc;
   const st=c.custom?[[playerCount(c.id),'Players'],[rating(c.id)!=null?rating(c.id)+'%':'-','Liked'],[s.favs[c.id]||0,'Favorites'],goal?[fmtTime(r.best),'Your best']:[r.plays||0,'Your plays']]:[[fmtTime(r.best),'Your best'],[r.stars||0,'Stars'],[r.plays||0,'Your plays']];
   $('#mStats').innerHTML=st.map(([v,l])=>`<div class="stat"><b>${esc(String(v))}</b><small>${l}</small></div>`).join('');
   $('#mStats').style.gridTemplateColumns=`repeat(${st.length},1fr)`;
@@ -2359,7 +2369,7 @@ local ot,oc,od=os.time,os.clock,os.date os={time=ot,clock=oc,date=od}`));
   const ret=(...vals)=>{vals.forEach(v=>{if(typeof v==='number')lua.lua_pushnumber(L,v);else if(typeof v==='string')lua.lua_pushstring(L,LS(v));else if(typeof v==='boolean')lua.lua_pushboolean(L,v);else lua.lua_pushnil(L)});return vals.length};
   const lib=(name,fns)=>{lua.lua_newtable(L);for(const [k,f] of Object.entries(fns)){lua.lua_pushjsfunction(L,f);lua.lua_setfield(L,-2,LS(k))}lua.lua_setglobal(L,LS(name))};
   const cell=i=>{const x=Math.round(num(i)),y=Math.round(num(i+1)),z=Math.round(num(i+2));
-    if(Math.abs(x)>80||Math.abs(z)>80||y<-20||y>80)lauxlib.luaL_error(L,LS('block position out of range'));return [x,y,z]};
+    if(Math.abs(x)>80||Math.abs(z)>80||y<-20||y>80)lauxlib.luaL_error(L,LS('part position out of range'));return [x,y,z]};
   const live=()=>G===g;
   const addTimer=(secs,every)=>{lauxlib.luaL_checktype(L,2,lua.LUA_TFUNCTION);
     if(timers.length>=200)lauxlib.luaL_error(L,LS('too many pending timers'));
@@ -2388,17 +2398,18 @@ local ot,oc,od=os.time,os.clock,os.date os={time=ot,clock=oc,date=od}`));
     isGrounded:()=>ret(!!g.p.ground),
     setCamera:()=>{const m=str(1).toLowerCase();if(m==='first'||m==='third')setFP(g,m==='first');return 0},
   });
-  lib('blocks',{
+  const partLib={
     get:()=>{const [x,y,z]=cell(1);const o=g.L.map.get(x+','+y+','+z);return ret(o?(o.t!=null?BT[o.t].k:'star'):null)},
     set:()=>{const [x,y,z]=cell(1);const type=str(4).toLowerCase();const key=x+','+y+','+z;
-      if(type!=='air'){const t=BT.findIndex(b=>b.k===type);if(t<0)lauxlib.luaL_error(L,LS('unknown block "'+type+'"'));
-        if(++runtimeAdds>3000)lauxlib.luaL_error(L,LS('too many blocks created'));
+      if(type!=='air'){const t=BT.findIndex(b=>b.k===type);if(t<0)lauxlib.luaL_error(L,LS('unknown part "'+type+'"'));
+        if(++runtimeAdds>3000)lauxlib.luaL_error(L,LS('too many parts created'));
         g.L.remove(key);if(type==='star')g.L.addStar({x,y:y+.5,z,key});else g.L.addBox(blockBox(x,y,z,t))}
       else{const o=g.L.map.get(key);if(o&&g.p.ground===o)g.p.ground=null;g.L.remove(key)}
       return 0},
     color:()=>{const [x,y,z]=cell(1);const hex=str(4);if(!HEX.test(hex))lauxlib.luaL_error(L,LS('color must look like "#ff8800"'));
       const o=g.L.map.get(x+','+y+','+z);if(o&&o.inst)g.L.meshFor(o);if(o&&o.mesh){if(!o.ownMat){o.mesh.material=o.mesh.material.clone();o.ownMat=true}o.mesh.material.color.set(hex);if(o.type==='lava')o.mesh.material.emissive.set(hex)}return 0},
-  });
+  };
+  lib('blocks',partLib);lib('parts',partLib);
   lib('game',{
     message:()=>{const t=filterText(str(1).slice(0,140)).text;const secs=clamp(optn(2,2.5),.5,15);
       if(live()){const el=$('#gMsg');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),secs*1000)}return 0},
@@ -2469,13 +2480,13 @@ end
 
 local coins = 0
 
--- Runs when the player lands on a block
-function onTouch(x, y, z, block)
-  if block == "gold" then
+-- Runs when the player lands on a part
+function onTouch(x, y, z, part)
+  if part == "gold" then
     coins = coins + 1
     ui.label("score", "Coins: " .. coins, 50, 6)
     blocks.set(x, y, z, "stone")          -- each coin block pays once
-  elseif block == "wood" then
+  elseif part == "wood" then
     -- wood crumbles shortly after you step on it, then comes back
     game.after(0.5, function()
       blocks.set(x, y, z, "air")
@@ -2754,7 +2765,7 @@ function gameLoop(now,id){
   mpTick(G,dtAll,now);
   GR.render(G.S,cam);
   const dbg=$('#gDebug');if(dbg.classList.contains('show')&&(G.t*10|0)%3===0){const inf=GR.info.render,mem=performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576)+' MB':'n/a';
-    dbg.textContent=`FPS        ${Math.round(G.fps)} (${(1000/Math.max(1,G.fps)).toFixed(1)} ms per frame)\nPing       ${window.BB_RT&&BB_RT.ping?BB_RT.ping+' ms':'not available here'}\nPosition   ${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}\nVelocity   ${Math.hypot(p.vx,p.vz).toFixed(1)} m/s\nBlocks     ${L.boxes.length}\nDraw calls ${inf.calls}\nTriangles  ${inf.triangles}\nMemory     ${mem}\nScripts    ${G.script?(G.scriptErrors?G.scriptErrors+' errors':'running'):'none'}\nTimers     ${G.script?G.script.pending():0}\nGrounded   ${p.ground?'yes':'no'}${G.inWater?' (swimming)':''}\nPlayers    ${MP.remotes.size} others here${window.BB_RT&&MP.roomName?' · '+(BB_RT.rooms[MP.roomName]||'starting'):''}`}
+    dbg.textContent=`FPS        ${Math.round(G.fps)} (${(1000/Math.max(1,G.fps)).toFixed(1)} ms per frame)\nPing       ${window.BB_RT&&BB_RT.ping?BB_RT.ping+' ms':'not available here'}\nPosition   ${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}\nVelocity   ${Math.hypot(p.vx,p.vz).toFixed(1)} m/s\nParts      ${L.boxes.length}\nDraw calls ${inf.calls}\nTriangles  ${inf.triangles}\nMemory     ${mem}\nScripts    ${G.script?(G.scriptErrors?G.scriptErrors+' errors':'running'):'none'}\nTimers     ${G.script?G.script.pending():0}\nGrounded   ${p.ground?'yes':'no'}${G.inWater?' (swimming)':''}\nPlayers    ${MP.remotes.size} others here${window.BB_RT&&MP.roomName?' · '+(BB_RT.rooms[MP.roomName]||'starting'):''}`}
   again();
 }
 const ml0=p=>Math.hypot(p.vx,p.vz)>.3;
@@ -2971,7 +2982,7 @@ function terrainAt(cx,cz){
     cols.forEach(([x,z],i)=>{let y=topY(x,z);const w=want[i];
       while(y>w&&y>=0){const k=ck(x,y,z);if(locked(k))break;setB(k,null);y--}
       while(y<w&&y<YMAX&&B.blocks.size<MAXBLOCKS){y++;setB(ck(x,y,z),{t,c})}})}
-  end();if(skipped)toast(`${skipped} locked blocks were left alone`);
+  end();if(skipped)toast(`${skipped} locked parts were left alone`);
 }
 
 /* ---- templates ---- */
@@ -3022,14 +3033,14 @@ $('#tplModal').onclick=e=>{if(e.target.id==='tplModal')$('#tplModal').classList.
 /* ---- palette ---- */
 const TOOLS=[['build','Build'],['paint','Paint'],['erase','Erase'],['select','Select'],['terrain','Terrain'],['model','Models']];
 function blockButtons(){return `<div class="blocks">${BT.map((b,i)=>`<button data-i="${i}" class="${B.type===i?'active':''}"><i style="background:${swatchBg(b)}${b.k==='star'?';transform:rotate(45deg) scale(.7)':''}${b.k==='neon'?';box-shadow:0 0 8px '+b.c:''}"></i>${b.n}</button>`).join('')}</div>`}
-function colorRow(){return `<div class="sw-row">${PAINT.map(c=>`<button class="sw ${B.color===c?'active':''}" data-c="${c||''}" title="${c||'Block default color'}" aria-label="${c||'Default color'}" style="background:${c||'repeating-linear-gradient(45deg,#2a2d35 0 4px,#3a3f4c 4px 8px)'}"></button>`).join('')}<input type="color" id="customColor" title="Custom color" value="${B.color||'#4f7cff'}" style="width:22px;height:22px;border:none;background:none;padding:0;cursor:pointer"></div>`}
+function colorRow(){return `<div class="sw-row">${PAINT.map(c=>`<button class="sw ${B.color===c?'active':''}" data-c="${c||''}" title="${c||'Part default color'}" aria-label="${c||'Default color'}" style="background:${c||'repeating-linear-gradient(45deg,#2a2d35 0 4px,#3a3f4c 4px 8px)'}"></button>`).join('')}<input type="color" id="customColor" title="Custom color" value="${B.color||'#4f7cff'}" style="width:22px;height:22px;border:none;background:none;padding:0;cursor:pointer"></div>`}
 function renderPalette(){
   const p=$('#palette');let h=`<div class="st-tool-name">${(TOOLS.find(t=>t[0]===B.tool)||['',''])[1]}</div>`;
   $('#ribbonTools').innerHTML=TOOLS.map(([k,n],i)=>`<button data-tool="${k}" class="st-btn ${B.tool===k?'on':''}" title="${n} (${i+1})" aria-pressed="${B.tool===k}">${n}</button>`).join('');
   $('#ribbonTools').querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
   if(B.tool==='build'||B.tool==='paint'||B.tool==='erase'){
     h+=`<div class="sub"><div class="label" style="margin:0">Brush size</div><div class="row2">${[1,2,3,5].map(n=>`<button class="pbtn ${B.brush===n?'on':''}" data-brush="${n}">${n}×${n}</button>`).join('')}</div></div>`;
-    if(B.tool!=='erase')h+=`<div class="label">Blocks</div>${blockButtons()}<div class="label" style="margin-top:6px">Color</div>${colorRow()}`;
+    if(B.tool!=='erase')h+=`<div class="label">Parts</div>${blockButtons()}<div class="label" style="margin-top:6px">Color</div>${colorRow()}`;
   }else if(B.tool==='select'){
     const s=selInfo();
     h+=`<div class="sub">${s?`<b>${s.n.toLocaleString()} selected</b><span class="muted">Size ${s.w} × ${s.h} × ${s.d} · from (${s.x0}, ${s.y0}, ${s.z0})${s.locked?` · ${s.locked} locked`:''}</span>
@@ -3038,8 +3049,8 @@ function renderPalette(){
       <div class="row2"><button data-sa="ground">Align to ground</button><button data-sa="center">Center</button><button data-sa="paint">Paint</button></div>
       <div class="row2"><button data-sa="lock">${s.locked===s.n?'Unlock':'Lock'}</button><button data-sa="group">Group…</button><button data-sa="asset">Save as model</button></div>
       <button class="pbtn" data-sa="clear">Clear selection</button>`
-      :`<span class="muted">Click a block to select it. Shift+click adds or removes. Ctrl+click selects a box from the last block you picked. Ctrl+A selects everything.</span>`}
-      <div class="label" style="margin:6px 0 0">Select by type</div><select class="mini-in" id="selType"><option value="">Choose a block type…</option>${BT.map((b,i)=>`<option value="${i}">${b.n}</option>`).join('')}</select>
+      :`<span class="muted">Click a part to select it. Shift+click adds or removes. Ctrl+click selects a box from the last part you picked. Ctrl+A selects everything.</span>`}
+      <div class="label" style="margin:6px 0 0">Select by type</div><select class="mini-in" id="selType"><option value="">Choose a part type…</option>${BT.map((b,i)=>`<option value="${i}">${b.n}</option>`).join('')}</select>
       ${groupNames().length?`<div class="label" style="margin:6px 0 0">Groups</div><div class="row2">${groupNames().map(g=>`<button data-grp="${esc(g)}">${esc(g)}</button>`).join('')}</div>`:''}
       <span class="muted">Arrows move · PgUp/PgDn up/down · R rotate · Ctrl+D duplicate · Del delete · L lock · F focus</span></div>`;
   }else if(B.tool==='terrain'){
@@ -3060,7 +3071,7 @@ function renderPalette(){
       <select class="mini-in" id="libCat"><option value="all">All categories</option>${ASSET_CATS.map(c=>`<option ${B.libCat===c?'selected':''}>${c}</option>`).join('')}</select>
       <div class="model-list">${list.length?list.map(m=>`<div class="model ${B.model&&B.model.id===m.id?'on':''}" data-mid="${esc(m.id)}" role="button" tabindex="0"><div><b>${esc(m.name)}</b><small>${esc(m.cat||'Other')}${m.creator?` · @${esc(m.creator)}`:''}${m.builtin?'':` · ${assetLikes(m.id)} likes`}${m.mine&&!m.public?' · private':''}</small></div>
         <span>${m.builtin?'':`<button class="fav ${state.avotes&&state.avotes[m.id]===1?'on':''}" data-alike="${esc(m.id)}" title="Like">Like</button>`}<button class="fav ${(state.afavs||[]).includes(m.id)?'on':''}" data-afav="${esc(m.id)}" title="Save">Save</button>${m.mine?`<button class="fav" data-adel="${esc(m.id)}" title="Delete">✕</button>`:''}${!m.builtin&&!m.mine?`<button class="fav" data-arep="${esc(m.id)}" title="Report">Report</button>`:''}</span></div>`).join('')
-        :`<span class="muted">${B.lib==='mine'?'Select blocks with the Select tool, then “Save as model”.':B.lib==='market'?'No public models yet. Share yours from the Mine tab.':'Nothing here yet.'}</span>`}</div>
+        :`<span class="muted">${B.lib==='mine'?'Select parts with the Select tool, then “Save as model”.':B.lib==='market'?'No public models yet. Share yours from the Mine tab.':'Nothing here yet.'}</span>`}</div>
       ${B.model?`<span class="muted">Placing <b>${esc(B.model.name)}</b> · R rotates · Esc cancels</span>`:''}</div>`;
   }
   p.innerHTML=h;
@@ -3075,7 +3086,7 @@ function renderPalette(){
   ['gR','gH'].forEach(id=>{const el=$('#'+id);if(el)el.oninput=e=>$('#'+id+'v').textContent=e.target.value});
   const gb=$('#genBtn');if(gb)gb.onclick=()=>{const R=+$('#gR').value,H=+$('#gH').value,island=$('#gIsland').checked;const t=SOLID(B.type)?B.type:0;
     const r=genTerrain({R,H,t,color:B.color||(t===0?'#4caf50':null),seed:(Date.now()%9973)+1,island,cx:Math.round(B.target.x),cz:Math.round(B.target.z)});
-    begin();let n=0;for(const [x,y,z,tt,c] of r.blocks){const k=ck(x,y,z);if(B.blocks.has(k)||B.blocks.size>=MAXBLOCKS)continue;setB(k,{t:tt,c});n++}end();toast(`Generated ${n.toLocaleString()} blocks`)};
+    begin();let n=0;for(const [x,y,z,tt,c] of r.blocks){const k=ck(x,y,z);if(B.blocks.has(k)||B.blocks.size>=MAXBLOCKS)continue;setB(k,{t:tt,c});n++}end();toast(`Generated ${n.toLocaleString()} parts`)};
   p.querySelectorAll('[data-sa]').forEach(b=>b.onclick=()=>selAction(b.dataset.sa));
   const mg=$('#mvGo');if(mg)mg.onclick=()=>moveSel(+$('#mvx').value|0,+$('#mvy').value|0,+$('#mvz').value|0);
   const st=$('#selType');if(st)st.onchange=e=>{if(e.target.value==='')return;const t=+e.target.value;B.sel=new Set([...B.blocks].filter(([,v])=>v.t===t).map(([k])=>k));drawSel();renderPalette()};
@@ -3223,14 +3234,14 @@ function clickBuild(e,down){
   if(mode==='terrain'){const c=h.target||h.place;terrainAt(c[0],c[2]);return}
   if(mode==='model'){if(!B.model)return toast('Pick a model from the list first');const mp=modelPlacement(h.place);let n=0,skip=0;begin();
     for(const [x,y,z,t,c] of mp.blocks){const k=ck(x,y,z);if(!inBounds([x,y,z])||B.blocks.has(k)){skip++;continue}if(B.blocks.size>=MAXBLOCKS)break;
-      setB(k,{t,c:c||null});n++}end();if(!n)toast('That spot is already filled. Point at an empty area to place the model.');else if(skip)toast(`Placed the model. ${skip} of its blocks overlapped something already there and were skipped.`);return}
+      setB(k,{t,c:c||null});n++}end();if(!n)toast('That spot is already filled. Point at an empty area to place the model.');else if(skip)toast(`Placed the model. ${skip} of its parts overlapped something already there and were skipped.`);return}
   let skipped=0;begin();
   if(mode==='erase'){for(const c of brushCells(h.target||h.place,h.n,false)){const k=c.join(','),v=B.blocks.get(k);if(!v)continue;if(v.l){skipped++;continue}setB(k,null)}}
   else if(mode==='paint'){for(const c of brushCells(h.target||h.place,h.n,false)){const k=c.join(','),v=B.blocks.get(k);if(!v)continue;if(v.l){skipped++;continue}setB(k,{...v,c:B.color})}}
   else{for(const c of brushCells(h.place,h.n,true)){const key=c.join(',');if(B.blocks.has(key))continue;
-      if(B.blocks.size>=MAXBLOCKS){toast(`Experiences can have up to ${MAXBLOCKS.toLocaleString()} blocks`);break}
+      if(B.blocks.size>=MAXBLOCKS){toast(`Experiences can have up to ${MAXBLOCKS.toLocaleString()} parts`);break}
       setB(key,{t:B.type,c:B.color})}}
-  end();if(skipped)toast(`${skipped} locked blocks were left alone`);
+  end();if(skipped)toast(`${skipped} locked parts were left alone`);
 }
 
 /* ---- selection ---- */
@@ -3246,19 +3257,19 @@ function transformSel(fn,{copy=false}={}){
   B.sel=ns;end();drawSel();renderPalette();return true}
 const moveSel=(dx,dy,dz)=>transformSel(([x,y,z])=>[x+dx,y+dy,z+dz]);
 async function selAction(a){
-  const s=selInfo();if(!s&&a!=='clear')return toast('Select some blocks first');
+  const s=selInfo();if(!s&&a!=='clear')return toast('Select some parts first');
   if(a==='clear'){B.sel.clear();drawSel();renderPalette()}
   else if(a==='rotate'){const cx=Math.round(s.cx),cz=Math.round(s.cz);transformSel(([x,y,z])=>[cx-(z-cz),y,cz+(x-cx)])}
   else if(a==='dup'){if(!transformSel(([x,y,z])=>[x+s.w,y,z],{copy:true}))transformSel(([x,y,z])=>[x,y+s.h,z],{copy:true})}
-  else if(a==='del'){begin();let sk=0;for(const k of [...B.sel]){if((B.blocks.get(k)||{}).l){sk++;continue}setB(k,null)}end();if(sk)toast(`${sk} locked blocks were left alone`);renderPalette()}
+  else if(a==='del'){begin();let sk=0;for(const k of [...B.sel]){if((B.blocks.get(k)||{}).l){sk++;continue}setB(k,null)}end();if(sk)toast(`${sk} locked parts were left alone`);renderPalette()}
   else if(a==='ground')moveSel(0,-s.y0,0);
   else if(a==='center')moveSel(-Math.round(s.cx),0,-Math.round(s.cz));
   else if(a==='paint'){begin();for(const k of B.sel){const v=B.blocks.get(k);if(v&&!v.l)setB(k,{...v,c:B.color})}end()}
   else if(a==='lock'){const lock=s.locked!==s.n;begin();for(const k of B.sel)setB(k,{...B.blocks.get(k),l:lock?1:0});end();renderPalette();toast(lock?'Locked':'Unlocked')}
-  else if(a==='group'){const v=await dialog({title:'Group blocks',text:'Name this group so you can select it again later. Leave empty to ungroup.',body:`<input class="input" name="g" maxlength="20" placeholder="e.g. House" value="${esc(B.blocks.get([...B.sel][0]).g||'')}">`,ok:'Save'});
+  else if(a==='group'){const v=await dialog({title:'Group parts',text:'Name this group so you can select it again later. Leave empty to ungroup.',body:`<input class="input" name="g" maxlength="20" placeholder="e.g. House" value="${esc(B.blocks.get([...B.sel][0]).g||'')}">`,ok:'Save'});
     if(!v)return;const g=v.g.replace(/[^\w \-]/g,'').trim().slice(0,20);begin();for(const k of B.sel)setB(k,{...B.blocks.get(k),g:g||undefined});end();renderPalette();toast(g?`Grouped as “${g}”`:'Ungrouped')}
   else if(a==='asset'){if(!isAcct())return;
-    const v=await dialog({title:'Save as model',text:`${s.n} blocks. Models appear in your Models tab, and in the Market if you share them.`,ok:'Save model',
+    const v=await dialog({title:'Save as model',text:`${s.n} parts. Models appear in your Models tab, and in the Market if you share them.`,ok:'Save model',
       body:`<div class="form-grid" style="padding:0;border:none;background:none"><label>Name<input class="input" name="name" maxlength="30" placeholder="My model"></label><label>Category<select name="cat">${ASSET_CATS.map(c=>`<option>${c}</option>`).join('')}</select></label><label class="full">Tags (comma-separated)<input class="input" name="tags" maxlength="80"></label><label class="chk full"><input type="checkbox" name="pub"> Share in the Market for everyone</label></div>`});
     if(!v)return;const name=(v.name||'').trim()||'My model';if(filterText(name).flagged||filterText(v.tags||'').flagged)return toast('That name or tag isn\'t allowed');
     if((state.assets||[]).length>=40)return toast('You can keep up to 40 models');
@@ -3331,7 +3342,7 @@ function updateProjState(){
   $('#projState').textContent=w?`Published${w.vis&&w.vis!=='public'?' ('+w.vis+')':''} · editing`:'Draft · not published yet';
   $('#publishBtn').textContent=w?'Update':'Publish';
   if(typeof TEAM!=='undefined'&&TEAM.doc)teamStatus();
-  const st=$('#buildStats');if(st){const s=selInfo();st.textContent=`${B.blocks.size.toLocaleString()} / ${MAXBLOCKS.toLocaleString()} blocks`+(s?` · ${s.n} selected (${s.w}×${s.h}×${s.d})`:'')}
+  const st=$('#buildStats');if(st){const s=selInfo();st.textContent=`${B.blocks.size.toLocaleString()} / ${MAXBLOCKS.toLocaleString()} parts`+(s?` · ${s.n} selected (${s.w}×${s.h}×${s.d})`:'')}
 }
 $('#worldName').addEventListener('input',saveDraft);
 $('#newBtn').onclick=()=>openTemplates();
@@ -3357,7 +3368,7 @@ $('#shareBtn').onclick=openShare;
 $('#shotBtn').onclick=()=>{B.wantShot=true;renderPanel('settings')};
 $('#testBtn').onclick=()=>{if(BTUT)BTUT.mark('test');B.err=null;startGame(buildWorld(),true)};
 $('#publishBtn').onclick=async()=>{if(TEAM.id&&!isTeamOwner())return toast('Only @'+(TEAM.doc.ownerName||'the owner')+' can publish this team project. Your changes are saved for them.');if(BTUT)BTUT.mark('publish');
-  const arr=serialize();if(!arr.length&&!B.baseplate)return toast('Add some blocks first');
+  const arr=serialize();if(!arr.length&&!B.baseplate)return toast('Add some parts first');
   const name=$('#worldName').value.trim()||'Untitled experience';
   for(const t of [name,B.meta.desc,B.meta.notes,...B.meta.tags])if(filterText(t||'').flagged)return toast('Your name, description, notes or tags contain words that aren\'t allowed');
   const prev=B.editingId&&state.worlds.find(w=>w.id===B.editingId);
@@ -3371,7 +3382,7 @@ $('#publishBtn').onclick=async()=>{if(TEAM.id&&!isTeamOwner())return toast('Only
   if(prev&&prev.notes===w.notes&&w.notes)w.releases[0].n='';
   B.meta.notes='';
   const worlds=prev?state.worlds.map(x=>x.id===w.id?w:x):[w,...state.worlds];
-  if(JSON.stringify({...accountDoc(),worlds}).length>250000)return toast('Your account is out of space. Remove blocks, a custom thumbnail, or an old experience.');
+  if(JSON.stringify({...accountDoc(),worlds}).length>250000)return toast('Your account is out of space. Remove parts, a custom thumbnail, or an old experience.');
   state.worlds=worlds;B.editingId=w.id;save();addVersion(prev?'Updated':'Published');saveDraft();updateProjState();renderRows($('#searchBox').value);
   if(w.vis==='public'&&reviewState(w,ACC.id))toast('Sent for review. It goes public as soon as a moderator approves it.');
   else toast(prev?'Experience updated':w.vis==='private'?'Saved privately. Only you can see it':'Published! Everyone can play it now.');
@@ -3408,7 +3419,7 @@ function renderPanel(which){
       <label>Camera<select id="sCam"><option value="both" ${s.cam==='both'?'selected':''}>Player choice (V switches)</option><option value="third" ${s.cam==='third'?'selected':''}>Third person only</option><option value="first" ${s.cam==='first'?'selected':''}>First person only</option></select></label>
       <label>Players per server <span class="val" id="vMaxp">${s.maxp}</span><input type="range" id="sMaxp" min="1" max="30" value="${s.maxp}"></label>
       <label class="chk"><input type="checkbox" id="sSprint" ${s.sprint?'checked':''}> Allow sprinting (Shift)</label>
-      <div class="full" style="color:var(--faint);font-size:12.5px">Add several Spawn blocks and players start at a random one. Scripts can change all of these while the game runs.</div>
+      <div class="full" style="color:var(--faint);font-size:12.5px">Add several Spawn parts and players start at a random one. Scripts can change all of these while the game runs.</div>
     </div>`;
     const bind=(id,fn)=>{const el=$('#'+id);el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input',()=>{fn(el);saveDraft()})};
     bind('sDesc',el=>m.desc=el.value);bind('sGenre',el=>m.genre=el.value);bind('sTags',el=>m.tags=el.value.split(',').map(t=>t.trim().slice(0,20)).filter(Boolean).slice(0,5));
@@ -3443,7 +3454,7 @@ function renderPanel(which){
     $('#savePreset').onclick=async()=>{const v=await dialog({title:'Save environment preset',body:'<input class="input" name="n" maxlength="24" placeholder="Preset name">',ok:'Save'});if(!v)return;presets.push({name:(v.n||'My preset').slice(0,24),env:{...e}});store.set('envPresets',presets.slice(-20));renderPanel('env')};
   }else if(which==='versions'){const list=store.get(verKey(),[]);
     $('#pt-versions').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap"><span style="color:var(--muted)">Versions are kept in this browser. A version is saved every time you publish or update.</span><button class="btn btn-secondary" id="verSave">Save a version now</button></div>
-      <div class="list">${list.length?list.map((v,i)=>`<div class="ver"><div class="info"><b>${esc(v.label||'Version')}</b><small>${new Date(v.at).toLocaleString()} · ${decodeBlocks(v.data.blocks).length.toLocaleString()} blocks</small></div><button class="btn btn-secondary" data-vr="${i}" style="height:32px">Restore</button><button class="btn btn-secondary" data-vd="${i}" style="height:32px" aria-label="Delete version">✕</button></div>`).join(''):'<div class="ver" style="color:var(--faint)">No versions yet.</div>'}</div>`;
+      <div class="list">${list.length?list.map((v,i)=>`<div class="ver"><div class="info"><b>${esc(v.label||'Version')}</b><small>${new Date(v.at).toLocaleString()} · ${decodeBlocks(v.data.blocks).length.toLocaleString()} parts</small></div><button class="btn btn-secondary" data-vr="${i}" style="height:32px">Restore</button><button class="btn btn-secondary" data-vd="${i}" style="height:32px" aria-label="Delete version">✕</button></div>`).join(''):'<div class="ver" style="color:var(--faint)">No versions yet.</div>'}</div>`;
     $('#verSave').onclick=async()=>{const v=await dialog({title:'Save version',body:'<input class="input" name="l" maxlength="40" placeholder="Label (optional)">',ok:'Save'});if(v){addVersion(v.l||'Saved manually');renderPanel('versions')}};
     document.querySelectorAll('[data-vr]').forEach(b=>b.onclick=async()=>{if(!await confirmDlg('Restore this version?','Your current build is replaced. Save a version first if you want to keep it.','Restore',false))return;
       const v=list[+b.dataset.vr];const keep=B.editingId;applyProject({...v.data,editingId:keep});saveDraft();toast('Version restored')});
@@ -3454,26 +3465,26 @@ const verKey=()=>'ver:'+(B.editingId||'draft');
 function addVersion(label){const list=store.get(verKey(),[]);list.unshift({at:Date.now(),label,data:projectData()});try{store.set(verKey(),list.slice(0,12))}catch(e){}}
 /* ---- script editor ---- */
 const LUA_KW=new Set('and break do else elseif end false for function goto if in local nil not or repeat return then true until while'.split(' '));
-const LUA_LIBS=new Set(['player','blocks','game','ui','input','sound','math','string','table','os','coroutine','utf8']);
+const LUA_LIBS=new Set(['player','blocks','parts','game','ui','input','sound','math','string','table','os','coroutine','utf8']);
 const LUA_FN=new Set(['print','warn','pairs','ipairs','tostring','tonumber','type','select','error','pcall','assert','next','unpack','setmetatable','getmetatable','rawget','rawset','rawequal','xpcall']);
 const EVENTS=['onStart','onUpdate','onTouch','onStar','onDeath','onWin','onButton','onInput','onKey','onPlayerJoin','onPlayerLeave'];
 const API={player:['getPosition()','getVelocity()','teleport(x, y, z)','setSpeed(n)','setJump(n)','setSpawn(x, y, z)','kill()','stars()','name()','getHealth()','getMaxHealth()','setHealth(n)','setMaxHealth(n)','damage(n)','heal(n)','isSprinting()','isGrounded()','setCamera("first")'],
-  blocks:['get(x, y, z)','set(x, y, z, "stone")','color(x, y, z, "#ff8800")'],
+  blocks:['get(x, y, z)','set(x, y, z, "stone")','color(x, y, z, "#ff8800")'],parts:['get(x, y, z)','set(x, y, z, "stone")','color(x, y, z, "#ff8800")'],
   game:['playerCount()','message("text", seconds)','after(seconds, fn)','every(seconds, fn)','cancel(id)','time()','win()','setGravity(n)','setSky("night")','setFog(0.5)','setTime(90)','on("name", fn)','fire("name", ...)'],
   ui:['label(id, text, x, y, size)','button(id, text, x, y)','bar(id, value, max, x, y, "#34c78a")','remove(id)','clear()','setText("Name", "text")','getText("Name")','setVisible("Name", true)','setValue("Name", 50, 100)','setColor("Name", "#ff8800")'],
   sound:['play("coin", volume)','list()'],
   input:['isDown("e")'],math:['random(a, b)','floor(n)','ceil(n)','abs(n)','sin(n)','cos(n)','sqrt(n)','max(a, b)','min(a, b)','pi','huge'],
   string:['format(fmt, ...)','sub(s, i, j)','len(s)','upper(s)','lower(s)','rep(s, n)','find(s, p)','gsub(s, p, r)'],table:['insert(t, v)','remove(t, i)','concat(t, sep)','sort(t)','unpack(t)'],os:['time()','clock()','date()']};
 const SNIPPETS={
- 'Kill brick':`function onTouch(x, y, z, block)\n  if block == "brick" then\n    sound.play("hit")\n    player.kill()\n  end\nend\n`,
+ 'Kill brick':`function onTouch(x, y, z, part)\n  if part == "brick" then\n    sound.play("hit")\n    player.kill()\n  end\nend\n`,
  'Coin sound on stars':`function onStar(count)\n  sound.play("coin")\nend\n`,
- 'Teleporter':`-- Step on neon to teleport to the gold pad\nfunction onTouch(x, y, z, block)\n  if block == "neon" then\n    player.teleport(10, 5, 10)\n    game.message("Whoosh!")\n  end\nend\n`,
+ 'Teleporter':`-- Step on neon to teleport to the gold pad\nfunction onTouch(x, y, z, part)\n  if part == "neon" then\n    player.teleport(10, 5, 10)\n    game.message("Whoosh!")\n  end\nend\n`,
  'Every second':`game.every(1, function()\n  print("tick", math.floor(game.time()))\nend)\n`,
  'Score label':`local score = 0\nui.label("score", "Score: 0", 50, 6)\n\nfunction onStar(count)\n  score = score + 10\n  ui.label("score", "Score: " .. score, 50, 6)\nend\n`,
  'Button':`ui.button("jump", "Super jump", 85, 88)\n\nfunction onButton(id)\n  if id == "jump" then player.setJump(20) end\nend\n`,
- 'Health bar':`player.setMaxHealth(100)\n\ngame.every(0.2, function()\n  ui.bar("hp", player.getHealth(), 100, 50, 94, "#ef5a6f")\nend)\n\nfunction onTouch(x, y, z, block)\n  if block == "brick" then player.damage(25) end\nend\n`,
- 'Custom event':`game.on("reachedTop", function(height)\n  game.message("You climbed " .. height .. " blocks!")\nend)\n\nfunction onTouch(x, y, z, block)\n  if y > 20 then game.fire("reachedTop", y) end\nend\n`,
- 'Moving platform':`-- Slides a block back and forth on the x axis\nlocal x, dir = 0, 1\ngame.every(0.3, function()\n  blocks.set(x, 3, 0, "air")\n  x = x + dir\n  if x > 5 or x < -5 then dir = -dir end\n  blocks.set(x, 3, 0, "neon")\nend)\n`,
+ 'Health bar':`player.setMaxHealth(100)\n\ngame.every(0.2, function()\n  ui.bar("hp", player.getHealth(), 100, 50, 94, "#ef5a6f")\nend)\n\nfunction onTouch(x, y, z, part)\n  if part == "brick" then player.damage(25) end\nend\n`,
+ 'Custom event':`game.on("reachedTop", function(height)\n  game.message("You climbed " .. height .. " parts!")\nend)\n\nfunction onTouch(x, y, z, part)\n  if y > 20 then game.fire("reachedTop", y) end\nend\n`,
+ 'Moving platform':`-- Slides a part back and forth on the x axis\nlocal x, dir = 0, 1\ngame.every(0.3, function()\n  parts.set(x, 3, 0, "air")\n  x = x + dir\n  if x > 5 or x < -5 then dir = -dir end\n  parts.set(x, 3, 0, "neon")\nend)\n`,
  'Day and night':`local angle = 20\ngame.every(0.1, function()\n  angle = angle + 0.5\n  if angle > 170 then angle = 10 end\n  game.setTime(angle)\n  if angle > 150 then game.setSky("sunset") end\nend)\n`,
  'Countdown timer':`local left = 60\nui.label("timer", "60", 50, 12, 28)\ngame.every(1, function()\n  left = left - 1\n  ui.label("timer", tostring(left), 50, 12, 28)\n  if left <= 0 then player.kill(); left = 60 end\nend)\n`,
 };
@@ -3540,12 +3551,12 @@ $('#scriptExample').onclick=()=>{const v=ta.value;editText(v.trim()?v.replace(/\
 $('#scriptDocsBtn').onclick=()=>{const d=$('#scriptDocs');d.hidden=!d.hidden};
 $('#soundsBtn').onclick=openSoundPicker;
 $('#scriptDocs').innerHTML=`<h4>Events: define these functions and the game calls them</h4>
-  <div><code>onStart()</code> when the experience loads</div><div><code>onUpdate(dt)</code> every frame</div><div><code>onTouch(x, y, z, block)</code> player lands on a block</div>
+  <div><code>onStart()</code> when the experience loads</div><div><code>onUpdate(dt)</code> every frame</div><div><code>onTouch(x, y, z, part)</code> player lands on a part</div>
   <div><code>onStar(count)</code> star collected</div><div><code>onDeath()</code> player respawns</div><div><code>onWin()</code> goal reached or <code>game.win()</code></div>
   <div><code>onButton(id)</code> a <code>ui.button</code> was clicked</div><div><code>onKey(key)</code> a key was pressed ("e", "space"…)</div><div><code>onPlayerJoin(name)</code> someone joined this experience</div><div><code>onPlayerLeave(name)</code> someone left</div>
-  ${Object.entries(API).filter(([k])=>['player','blocks','game','ui','input'].includes(k)).map(([k,fs])=>`<h4>${k}</h4>${fs.map(f=>`<div><code>${k}.${esc(f)}</code></div>`).join('')}`).join('')}
+  ${Object.entries(API).filter(([k])=>['player','parts','game','ui','input'].includes(k)).map(([k,fs])=>`<h4>${k}</h4>${fs.map(f=>`<div><code>${k}.${esc(f)}</code></div>`).join('')}`).join('')}
   <h4>Notes</h4><div>UI positions are percentages of the screen: <code>x</code> 0 to 100 left→right, <code>y</code> 0 to 100 top→bottom.</div><div>All scripts share globals, so a helper in one tab can be used by another.</div>
-  <div>Block names: ${BT.map(b=>b.k).join(', ')}, air.</div><div>Skies: ${Object.keys(SKIES).join(', ')}.</div><div>Standard Lua 5.3: <code>math</code>, <code>string</code>, <code>table</code>, <code>os.time</code>/<code>clock</code>/<code>date</code>.</div>`;
+  <div>Part names: ${BT.map(b=>b.k).join(', ')}, air.</div><div>Skies: ${Object.keys(SKIES).join(', ')}.</div><div>Standard Lua 5.3: <code>math</code>, <code>string</code>, <code>table</code>, <code>os.time</code>/<code>clock</code>/<code>date</code>.</div>`;
 /* autocomplete */
 function updateAC(){const s=ta.selectionStart;const before=ta.value.slice(0,s);const lineStart=before.lastIndexOf('\n')+1;const line=before.slice(lineStart);
   let m=line.match(/([A-Za-z_]+)\.([A-Za-z_]*)$/),items=[],prefix='';
@@ -3558,7 +3569,7 @@ function updateAC(){const s=ta.selectionStart;const before=ta.value.slice(0,s);c
 function hideAC(){$('#ac').hidden=true}
 function acceptAC(v){const pre=$('#ac').dataset.prefix||'';const s=ta.selectionStart,val=ta.value;let ins=v,caret;
   const call=v.match(/^(\w+)\((.*)\)$/);if(call){ins=call[1]+'('+(call[2]?'':'')+')';caret=s-pre.length+call[1].length+1+(call[2]?0:1)}
-  if(EVENTS.includes(v)){const sig={onStart:'()',onUpdate:'(dt)',onTouch:'(x, y, z, block)',onStar:'(count)',onDeath:'()',onWin:'()',onButton:'(id)',onKey:'(key)',onPlayerJoin:'(name)',onPlayerLeave:'(name)'}[v];ins=v+sig+'\n  \nend';caret=s-pre.length+v.length+sig.length+3}
+  if(EVENTS.includes(v)){const sig={onStart:'()',onUpdate:'(dt)',onTouch:'(x, y, z, part)',onStar:'(count)',onDeath:'()',onWin:'()',onButton:'(id)',onKey:'(key)',onPlayerJoin:'(name)',onPlayerLeave:'(name)'}[v];ins=v+sig+'\n  \nend';caret=s-pre.length+v.length+sig.length+3}
   const nv=val.slice(0,s-pre.length)+ins+val.slice(s);editText(nv,caret??(s-pre.length+ins.length));hideAC();if(v.endsWith('.'))updateAC()}
 /* find & replace */
 function openFind(){$('#findbar').hidden=false;const sel=ta.value.slice(ta.selectionStart,ta.selectionEnd);if(sel&&!sel.includes('\n'))$('#findIn').value=sel;$('#findIn').focus();$('#findIn').select();countFind()}

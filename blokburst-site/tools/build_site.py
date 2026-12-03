@@ -20,7 +20,7 @@ legal = rep(legal, "Blokburst runs on a third-party hosting platform that stores
 legal = rep(legal, "<p>You sign in through the account you used to open Blokburst. Keep that account secure and don't share it.",
   "<p>Keep your password secure and don't share your account.")
 legal = rep(legal, "Account data is kept until you delete your account.", "Account data, including your email address, is kept until you delete your account.")
-head_consts = ("const MIN_AGE=13,LEGAL_DATE='December 1, 2026';\n"
+head_consts = ("const MIN_AGE=13,LEGAL_DATE='December 2, 2026';\n"
   "const LEGAL_CONTACT=(window.BB_CONFIG&&window.BB_CONFIG.LEGAL_CONTACT)||'';\n"
   "const LEGAL_PLACE=(window.BB_CONFIG&&window.BB_CONFIG.LEGAL_PLACE)||'[your country or state]';\n"
   "const LEGAL_MAIL=LEGAL_CONTACT?('<a href=\"mailto:'+LEGAL_CONTACT+'\">'+LEGAL_CONTACT+'</a>'):'';\n"

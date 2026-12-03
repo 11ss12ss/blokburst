@@ -9,5 +9,8 @@ window.BB_CONFIG = {
   // Legal: a contact email you control (for privacy and copyright requests), and where you operate.
   // Leave the email blank to route requests through "Report a concern" in the app.
   LEGAL_CONTACT: '',          // e.g. 'support@yourdomain.com'
-  LEGAL_PLACE: '[your country or state]'   // e.g. 'California, USA'
+  LEGAL_PLACE: '[your country or state]',  // e.g. 'California, USA'
+  // Google Analytics 4 Measurement ID. Paste yours from Google Analytics (Admin > Data Streams > your web
+  // stream > Measurement ID). It looks like 'G-XXXXXXXXXX'. Leave blank to turn analytics off.
+  GA_ID: ''
 };

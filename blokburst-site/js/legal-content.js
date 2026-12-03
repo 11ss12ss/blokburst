@@ -1,5 +1,5 @@
 /* Generated from the game by tools/build_site.py */
-const MIN_AGE=13,LEGAL_DATE='December 1, 2026';
+const MIN_AGE=13,LEGAL_DATE='December 2, 2026';
 const LEGAL_CONTACT=(window.BB_CONFIG&&window.BB_CONFIG.LEGAL_CONTACT)||'';
 const LEGAL_PLACE=(window.BB_CONFIG&&window.BB_CONFIG.LEGAL_PLACE)||'[your country or state]';
 const LEGAL_MAIL=LEGAL_CONTACT?('<a href="mailto:'+LEGAL_CONTACT+'">'+LEGAL_CONTACT+'</a>'):'';
@@ -38,13 +38,14 @@ terms:{t:'Terms of Service',h:`
 <p>These Terms and the Privacy Policy are the whole agreement between you and us about Blokburst. If any part is found unenforceable, the rest still applies. If we don't enforce a part of these Terms right away, that isn't giving up our right to do so later.</p>`},
 privacy:{t:'Privacy Policy',h:`
 <p class="lg-date">Effective ${LEGAL_DATE}</p>
-<p>This policy explains what Blokburst collects, why, who can see it and the choices you have. Blokburst has no ads, doesn't sell or share your data for advertising, and doesn't use tracking or analytics tools.</p>
+<p>This policy explains what Blokburst collects, why, who can see it and the choices you have. Blokburst has no ads and doesn't sell or share your data for advertising. On the website we use Google Analytics to understand how the site is used so we can make it better; see Cookies and analytics below.</p>
 <h4>What we collect</h4>
 <ul>
 <li><b>Account:</b> your email address and password (stored securely by our sign-in provider, never readable by us), or your Google account email if you sign in with Google, plus your username and when you joined. We use your email only for signing in, account recovery and important account notices. We don't collect your real name, phone number or location.</li>
 <li><b>Age check:</b> when you sign up we ask for your birth month and year only to check you are ${MIN_AGE} or older. We don't store your birth date. We store only that you passed the check and when you accepted these policies. If you don't pass, your browser remembers that so the check can't be retried.</li>
 <li><b>What you make and do:</b> your avatar, Bloks, experiences, models, groups, posts, comments, likes, favorites, friends, follows, blocked players, profile text, game records and settings.</li>
 <li><b>Chat:</b> your 25 most recent chat messages. Chat is public to other players and is checked by an automatic filter.</li>
+<li><b>Usage (website only):</b> basic, non-identifying analytics through Google Analytics, such as the pages you visit, roughly where in the world you are (from your network address, which Google does not store), your device and browser type, and how you move through the site. We use this only to see what's working and what to improve.</li>
 <li><b>Parties:</b> which friends you invited to a party or joined, and which game the party leader is playing, so the party can join together. Other players can see this.</li>
 <li><b>Voice chat (website only):</b> voice goes directly between the devices of the friends in your party and is never recorded or stored by us. Voice is off until you choose to join it. Because it connects devices directly, party members could see each other's internet (IP) address. Moderators can't listen to voice chat, so use Report and Mute if someone breaks the rules.</li>
 <li><b>Private messages (website only):</b> messages you send to friends, up to the last 100 per conversation. Only you and that friend can read them. They pass through the same automatic filter, and moderators can read a conversation only when a message in it is reported or to keep someone safe.</li>
@@ -72,8 +73,8 @@ privacy:{t:'Privacy Policy',h:`
 <p>Blokburst is not for children under ${MIN_AGE}, and we don't knowingly collect their information. If we learn that an account belongs to a child under ${MIN_AGE}, we delete it. Parents who believe their child has an account can contact us through Report a concern.</p>
 <h4>Where your data is handled</h4>
 <p>Our hosting and sign-in providers may store and process data on servers in the United States and other countries. By using Blokburst you understand your data may be handled in a country with different data-protection laws from your own. Our providers use standard safeguards to protect it.</p>
-<h4>Cookies and local storage</h4>
-<p>Blokburst doesn't use advertising or tracking cookies. We store a small amount of data in your own browser only to run the service: that you passed the age check, your sign-in session so you stay logged in, and your display and control settings. Clearing your browser's storage for Blokburst signs you out and resets these. On the website, our sign-in provider also sets its own essential cookies to keep you logged in.</p>
+<h4>Cookies and analytics</h4>
+<p>Blokburst doesn't use advertising cookies. We store a small amount of data in your own browser to run the service: that you passed the age check, your sign-in session so you stay logged in, and your display and control settings. Clearing your browser's storage for Blokburst signs you out and resets these. On the website, our sign-in provider also sets its own essential cookies to keep you logged in. The website also uses Google Analytics, which sets its own cookies to measure site usage; we've turned off advertising and cross-site features, so this is used only for basic analytics and not for ads. Analytics cookies load only after you agree: the first time you visit the website, a banner lets you accept or decline, and until you accept, Google Analytics runs in a limited mode that stores no cookies. You can change your choice anytime from the Cookie settings link in the website footer, opt out of Google Analytics on every site with Google's browser add-on at tools.google.com/dlpage/gaoptout, and read how Google handles this data at policies.google.com/privacy. For players in the EU and UK, this consent is the legal basis we rely on for analytics cookies.</p>
 <h4>Contact</h4>
 <p>For anything about your privacy or this policy, ${LEGAL_REACH}.</p>
 <h4>Security</h4>
@@ -103,5 +104,14 @@ safety:{t:'Safety and reporting',h:`
 <h4>Child safety</h4>
 <p>We remove content that sexualises or endangers children and ban the accounts involved. In the US you can also report child exploitation to the NCMEC CyberTipline at report.cybertip.org.</p>
 <h4>Staying safe</h4>
-<ul><li>Never share personal information or agree to move to another app with someone you met here.</li><li>Nobody can give you free Bloks. Offers like that are scams.</li><li>If something makes you uncomfortable, block, report and tell a trusted adult.</li></ul>`}
+<ul><li>Never share personal information or agree to move to another app with someone you met here.</li><li>Nobody can give you free Bloks. Offers like that are scams.</li><li>If something makes you uncomfortable, block, report and tell a trusted adult.</li></ul>`},
+accessibility:{t:'Accessibility',h:`
+<p>We want Blokburst to work for as many people as possible, including players who use a screen reader, keyboard navigation, screen magnification or other assistive technology.</p>
+<h4>What we aim for</h4>
+<p>Our website pages, the home page, the sign-in and account pages and these legal pages, are built to meet the Web Content Accessibility Guidelines (WCAG) 2.1 at level AA. In practice that means text alternatives for images, clear labels on every form field, readable colour contrast, a visible keyboard focus on links and buttons, and respecting your device's reduced-motion and text-size settings.</p>
+<h4>Where we still fall short</h4>
+<p>Building in the studio and playing games in 3D rely on a visual canvas and a mouse or touch, and are not yet fully usable with a screen reader or by keyboard alone. We would rather be honest about this than pretend otherwise, and we are working to improve it. If a part of Blokburst is getting in your way, tell us and we will help you find another way to do what you need.</p>
+<h4>Telling us about a problem</h4>
+<p>If you hit an accessibility barrier, or you need something in a different format, ${LEGAL_REACH}. Please describe the page or feature and what went wrong. We aim to reply within a few days and to fix problems as soon as we can.</p>
+<p class="lg-muted">This statement sets out our goals and what we are working on. It is not a promise that every page is free of problems, and we review it as the site changes.</p>`}
 };

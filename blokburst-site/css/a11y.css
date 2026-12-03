@@ -1,0 +1,52 @@
+/* Accessibility helpers shared by every page.
+   Keyboard focus, skip link, reduced motion, screen-reader text. */
+
+/* Visible keyboard focus (WCAG 2.4.7 / 2.4.11). Mouse clicks stay clean;
+   keyboard users get a strong two-tone ring that shows on any background. */
+:focus-visible {
+  outline: 3px solid #8fb0ff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgba(11, 13, 18, .9);
+  border-radius: 4px;
+}
+/* Links and buttons sit on dark panels, so flip the halo to light there. */
+a:focus-visible, button:focus-visible, [role="button"]:focus-visible {
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, .25);
+}
+
+/* Skip-to-content link: off-screen until focused, then pinned top-left. */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 1000;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #4f7cff;
+  color: #fff;
+  font: 600 14px Inter, system-ui, sans-serif;
+  text-decoration: none;
+  transition: top .15s ease;
+}
+.skip-link:focus { top: 12px; }
+
+/* Honour the OS "reduce motion" setting (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Text for screen readers only (gives controls an accessible name). */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

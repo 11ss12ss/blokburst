@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Blokburst: build and play block games for free</title>
+<title>Blokburst: build and play games for free</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0b0d12">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,20 +13,22 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
 <script src="/js/app.js" defer></script>
-<meta name="description" content="Blokburst is a free place to build games out of blocks, script them with Lua, and play what other players make. Multiplayer, friends and groups, for players 13 and up.">
+<meta name="description" content="Blokburst is a free place to build games out of parts, script them with Lua, and play what other players make. Multiplayer, friends and groups, for players 13 and up.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Blokburst">
-<meta property="og:title" content="Blokburst: build and play block games for free">
-<meta property="og:description" content="Build games out of blocks, script them with Lua, and play what other players make. Free, with no ads.">
+<meta property="og:title" content="Blokburst: build and play games for free">
+<meta property="og:description" content="Build games out of parts, script them with Lua, and play what other players make. Free, with no ads.">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/welcome.css">
+<link rel="stylesheet" href="/css/a11y.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="/welcome"><span class="mark"><i></i><i></i><i></i><i></i></span>Blokburst</a>
+    <a class="brand" href="/welcome"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Blokburst</a>
     <nav class="top-nav">
       <a href="#games">Games</a><a href="#features">Features</a><a href="#safety">Safety</a>
     </nav>
@@ -34,12 +36,12 @@
   </div>
 </header>
 
-<main>
+<main id="main">
   <section class="hero">
     <div class="wrap hero-in">
       <div class="hero-copy">
         <p class="eyebrow">Free to build. Free to play.</p>
-        <h1>Build games out of blocks. Play what everyone else makes.</h1>
+        <h1>Build games out of parts. Play what everyone else makes.</h1>
         <p class="lede">Blokburst is a creative platform where you design worlds, script them with Lua, and publish them for anyone to play with friends. No downloads, no ads.</p>
         <div class="hero-cta"><a class="btn btn-primary btn-lg" href="/signup">Create a free account</a><a class="btn btn-ghost btn-lg" href="/login">I already have an account</a></div>
         <dl class="stats" id="stats" hidden>
@@ -53,7 +55,7 @@
           <div class="board-bar"><span></span><span></span><span></span><b>Studio</b></div>
           <div class="board-body">
             <div class="iso" id="iso"></div>
-            <div class="code"><span class="c">-- give a point for every coin</span><br><span class="k">local</span> score = 0<br><span class="k">function</span> onTouch(x, y, z, block)<br>&nbsp;&nbsp;score = score + 1<br>&nbsp;&nbsp;ui.setText(<span class="s">"Score"</span>, tostring(score))<br><span class="k">end</span></div>
+            <div class="code"><span class="c">-- give a point for every coin</span><br><span class="k">local</span> score = 0<br><span class="k">function</span> onTouch(x, y, z, part)<br>&nbsp;&nbsp;score = score + 1<br>&nbsp;&nbsp;ui.setText(<span class="s">"Score"</span>, tostring(score))<br><span class="k">end</span></div>
           </div>
         </div>
       </div>
@@ -71,7 +73,7 @@
     <div class="wrap">
       <div class="sec-head"><h2>Everything you need to make a game</h2><p>Start from a template or an empty baseplate. When it's ready, publish it with one click.</p></div>
       <div class="feats">
-        <article><div class="ic ic-build"></div><h3>Build</h3><p>A studio with a toolbox, explorer and properties. Place blocks, sculpt terrain with sand, snow and rock, and design your own screens and buttons.</p></article>
+        <article><div class="ic ic-build"></div><h3>Build</h3><p>A studio with a toolbox, explorer and properties. Place parts, sculpt terrain with sand, snow and rock, and design your own screens and buttons.</p></article>
         <article><div class="ic ic-code"></div><h3>Script</h3><p>Bring your world to life with Lua. Doors, checkpoints, scores, timers and sounds, with breakpoints and a console to find bugs.</p></article>
         <article><div class="ic ic-play"></div><h3>Play together</h3><p>Real multiplayer servers, friends, groups and private messages. Join a friend's server straight from their profile.</p></article>
         <article><div class="ic ic-team"></div><h3>Build as a team</h3><p>Invite friends to your project and build it together. Version history keeps every update you publish.</p></article>
@@ -96,7 +98,7 @@
 
   <section class="final">
     <div class="wrap final-in">
-      <h2>Your first game is a few blocks away.</h2>
+      <h2>Your first game is minutes away.</h2>
       <a class="btn btn-primary btn-lg" href="/signup">Create a free account</a>
     </div>
   </section>
@@ -104,8 +106,8 @@
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <a class="brand small" href="/welcome"><span class="mark"><i></i><i></i><i></i><i></i></span>Blokburst</a>
-    <nav><a href="/legal#terms">Terms</a><a href="/legal#privacy">Privacy</a><a href="/legal#rules">Community Rules</a><a href="/legal#safety">Safety</a></nav>
+    <a class="brand small" href="/welcome"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Blokburst</a>
+    <nav><a href="/legal#terms">Terms</a><a href="/legal#privacy">Privacy</a><a href="/legal#rules">Community Rules</a><a href="/legal#safety">Safety</a><a href="/legal#accessibility">Accessibility</a><a href="#" id="cookieSettings">Cookie settings</a></nav>
     <small>Free forever. For players 13 and up. <span id="yr"></span></small>
   </div>
 </footer>

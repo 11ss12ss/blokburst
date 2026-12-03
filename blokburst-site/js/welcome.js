@@ -9,6 +9,8 @@
   const showGA = () => { const m = window.BB_INSTALL && BB_INSTALL.mode(); ga.hidden = !(m === 'prompt' || m === 'ios') };
   window.addEventListener('load', () => { if (window.BB_INSTALL) { showGA(); BB_INSTALL.onChange(showGA) } });
   ga.onclick = async () => { if (BB_INSTALL.mode() === 'ios') alert('To install Blokburst: tap the Share button in Safari, then choose "Add to Home Screen".'); else await BB_INSTALL.install() };
+  var cs = document.getElementById('cookieSettings');
+  if (cs) cs.onclick = function (e) { e.preventDefault(); if (window.BB_cookieSettings) BB_cookieSettings(); else location.href = '/legal#privacy'; };
   $('yr').textContent = '© ' + new Date().getFullYear() + ' Blokburst';
 
   // A small block scene for the studio preview, drawn with plain shapes.

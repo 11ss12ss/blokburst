@@ -17,20 +17,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/auth.css">
+<link rel="stylesheet" href="/css/a11y.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="page">
   <aside class="art" aria-hidden="true">
-    <a class="brand" href="/"><span class="mark"><i></i><i></i><i></i><i></i></span>Blokburst</a>
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Blokburst</a>
     <div class="pitch">
       <h1>Build anything.<br>Play everything.</h1>
       <p>A free place to build games out of blocks and play what other players make.</p>
       <ul><li><b>1</b>Build with blocks and Lua scripts</li><li><b>2</b>Publish for everyone to play</li><li><b>3</b>Play together with friends</li></ul>
     </div>
   </aside>
-  <main class="side">
+  <main class="side" id="main">
     <div class="card">
-      <a class="brand mobile-brand" href="/"><span class="mark"><i></i><i></i><i></i><i></i></span>Blokburst</a>
+      <a class="brand mobile-brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Blokburst</a>
       <section id="loginView">
         <h2>Welcome back</h2>
         <p class="sub">Log in to keep building and playing.</p>
@@ -65,7 +67,7 @@
         </form>
         <p class="alt"><a href="#" id="backLink">Back to log in</a></p>
       </section>
-      <div class="legal"><a href="/legal#terms">Terms</a>·<a href="/legal#privacy">Privacy</a>·<a href="/legal#rules">Community Rules</a>·<a href="/legal#safety">Safety</a></div>
+      <div class="legal"><a href="/legal#terms">Terms</a>·<a href="/legal#privacy">Privacy</a>·<a href="/legal#rules">Community Rules</a>·<a href="/legal#safety">Safety</a>·<a href="/legal#accessibility">Accessibility</a></div>
     </div>
   </main>
 </div>
