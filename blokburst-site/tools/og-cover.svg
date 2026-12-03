@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#11141c"/>
+      <stop offset="0.55" stop-color="#0b0d12"/>
+      <stop offset="1" stop-color="#0a0c14"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.28" r="0.6">
+      <stop offset="0" stop-color="#4f7cff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#4f7cff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="s1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b86ff"/><stop offset="1" stop-color="#3a63e0"/></linearGradient>
+    <linearGradient id="s2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36d399"/><stop offset="1" stop-color="#1fae7c"/></linearGradient>
+    <linearGradient id="s3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb84d"/><stop offset="1" stop-color="#f59e2e"/></linearGradient>
+    <linearGradient id="s4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6fa5"/><stop offset="1" stop-color="#e84f8a"/></linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+
+  <!-- faint build-grid -->
+  <g stroke="#ffffff" stroke-opacity="0.035">
+    <path d="M0 158 H1200 M0 316 H1200 M0 474 H1200"/>
+    <path d="M300 0 V630 M600 0 V630 M900 0 V630"/>
+  </g>
+
+  <!-- brand mark: four stacked parts -->
+  <g transform="translate(96,96)">
+    <rect x="0"  y="0"  width="52" height="52" rx="12" fill="url(#s1)"/>
+    <rect x="60" y="0"  width="52" height="52" rx="12" fill="url(#s3)"/>
+    <rect x="0"  y="60" width="52" height="52" rx="12" fill="url(#s2)"/>
+    <rect x="60" y="60" width="52" height="52" rx="12" fill="url(#s4)"/>
+  </g>
+  <text x="228" y="176" font-family="Inter Display, Inter, sans-serif" font-weight="800" font-size="46" fill="#eef1f7" letter-spacing="-0.5">Blokburst</text>
+
+  <!-- headline -->
+  <text x="96" y="356" font-family="Inter Display, Inter, sans-serif" font-weight="800" font-size="84" fill="#ffffff" letter-spacing="-2">Build games out of parts.</text>
+  <text x="96" y="452" font-family="Inter Display, Inter, sans-serif" font-weight="800" font-size="84" fill="#9fb4ff" letter-spacing="-2">Play what everyone makes.</text>
+
+  <!-- subline -->
+  <text x="98" y="528" font-family="Inter, sans-serif" font-weight="500" font-size="32" fill="#aab2c5">Design worlds, script them with Lua, and play together with friends.</text>
+
+  <!-- pills -->
+  <g font-family="Inter, sans-serif" font-weight="600" font-size="24" fill="#cdd4e4">
+    <g transform="translate(96,566)">
+      <rect x="0" y="0" width="150" height="44" rx="22" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.12"/>
+      <text x="75" y="29" text-anchor="middle">Free to play</text>
+    </g>
+    <g transform="translate(262,566)">
+      <rect x="0" y="0" width="112" height="44" rx="22" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.12"/>
+      <text x="56" y="29" text-anchor="middle">No ads</text>
+    </g>
+    <g transform="translate(390,566)">
+      <rect x="0" y="0" width="128" height="44" rx="22" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.12"/>
+      <text x="64" y="29" text-anchor="middle">Ages 13+</text>
+    </g>
+  </g>
+</svg>

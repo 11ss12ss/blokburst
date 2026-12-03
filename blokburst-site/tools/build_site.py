@@ -34,7 +34,7 @@ g = rep(g, "Accounts aren\\'t available right now. Make sure you\\'re signed in,
 gi = g.index('const LEGAL={'); gj = g.index('\n};\n', gi) + 3
 g = g[:gi] + legal + g[gj:]
 g = rep(g, '<script>\n', '<script src="/js/config.js"></script>\n<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="/js/supabase-adapter.js"></script>\n<script>\n')
-g = rep(g, '<title>Blokburst</title>', '<title>Blokburst</title>\n<meta name="description" content="Blokburst is a free place to build games out of blocks and play what other players make.">')
+g = rep(g, '<title>Blokburst</title>', '<title>Blokburst</title>\n<meta name="description" content="Blokburst is a free place to build games out of parts, script them with Lua, and play what other players make. Free, no ads, for players 13 and up.">')
 g = rep(g, '<title>Blokburst</title>', '<title>Blokburst</title>\n' + open(os.path.join(root, 'tools', 'pwa-head.html')).read())
 open(os.path.join(root, 'index.html'), 'w').write(g)
 print('Built index.html, js/legal-content.js')
