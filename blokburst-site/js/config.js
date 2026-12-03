@@ -12,5 +12,5 @@ window.BB_CONFIG = {
   LEGAL_PLACE: '[your country or state]',  // e.g. 'California, USA'
   // Google Analytics 4 Measurement ID. Paste yours from Google Analytics (Admin > Data Streams > your web
   // stream > Measurement ID). It looks like 'G-XXXXXXXXXX'. Leave blank to turn analytics off.
-  GA_ID: ''
+  GA_ID: 'G-CLWZYQKRHT'
 };
