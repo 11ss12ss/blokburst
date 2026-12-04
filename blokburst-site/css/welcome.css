@@ -98,3 +98,16 @@ section{padding:80px 0}
   .foot small{margin-left:0;width:100%}
 }
 button.btn{font-family:inherit;cursor:pointer}.btn-ghost{background:transparent}.btn[hidden]{display:none}
+
+/* ===== expanding hero reveal (runs once on load) ===== */
+@keyframes bbRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes bbExpand{from{opacity:0;transform:scale(.9) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.hero-copy .eyebrow,.hero-copy h1,.hero-copy .lede,.hero-copy .hero-cta{animation:bbRise .6s cubic-bezier(.2,.7,.2,1) both}
+.hero-copy h1{animation-delay:.07s}
+.hero-copy .lede{animation-delay:.15s}
+.hero-copy .hero-cta{animation-delay:.23s}
+.hero-art{animation:bbExpand .85s cubic-bezier(.2,.7,.2,1) both;animation-delay:.12s;transform-origin:center;will-change:transform,opacity}
+/* Accessibility: anyone who asks for less motion gets the page fully shown, no reveal. */
+@media (prefers-reduced-motion: reduce){
+  .hero-copy .eyebrow,.hero-copy h1,.hero-copy .lede,.hero-copy .hero-cta,.hero-art{animation:none!important;opacity:1!important;transform:none!important}
+}
